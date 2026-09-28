@@ -117,7 +117,9 @@ def screen_rows(d):
     gen = d["generated"][:7]
     # subs whose format is commentary on people and events, where politics is expected
     reaction = {"facepalm", "PublicFreakout", "MurderedByWords", "clevercomebacks", "WhitePeopleTwitter",
-                "therewasanattempt", "TikTokCringe"}
+                "therewasanattempt", "TikTokCringe", "BlackPeopleTwitter", "AdviceAnimals", "ThatsInsane",
+                "HolUp", "Whatcouldgowrong", "KidsAreFuckingStupid", "SipsTea", "nottheonion",
+                "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence"}
     series = {"pics": [r for r in d["months"] if r.get("censused") and r["month"] >= "2023-01"]}
     for f in sorted(pathlib.Path("data/out/screen").glob("*.json")):
         series[f.stem] = json.loads(f.read_text())["months"]

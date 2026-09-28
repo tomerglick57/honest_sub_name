@@ -871,3 +871,57 @@ floor 0.8 = the gate, bge-base on the GPU, target agreement 0.98);
 model decided are tagged `jevstiller/jev-1.13.0/choice-v1`, so every number
 can say which labeler produced it. On reaction subs it answers only 11-33%
 of titles itself; a new question bootstraps on ~5k Jev answers.
+
+### Sub screening, batches 2 and 3 (2026-09-20 to 09-28): 24 more subs
+
+Same measure and pipeline as above. Batch 2 (09-20 to 09-24) ran after the
+Jev credit was gone, so its labels are all gemma. Batch 3 (09-28) ran the
+hybrid through Jevstiller: 12–92% of a sub's labels came from the local model
+(rows tagged `jevstiller/...`), the rest from Jev or, below Jev's 0.8, gemma.
+Candidates were the largest unscreened subs with enough posts in every month
+since 2023 to fill a daily top 10; subs political by charter
+(r/LeopardsAteMyFace, r/ABoringDystopia, r/fuckcars) were left out.
+r/NonPoliticalTwitter, whose rules ban politics, is a negative control.
+
+| sub | batch | 2023 | 2024–Aug 2026 | peak month | L:R since 2024 |
+|---|---|---|---|---|---|
+| videos | 2 | 6.7% | 34.2% | 88.1% (2026-03) | 1535:97 |
+| HistoryMemes | 3 | 17.3% | 16.0% | 25.8% (2023-08) | 121:40 |
+| todayilearned | 2 | 11.0% | 10.7% | 15.8% (2023-03) | 21:2 |
+| space | 3 | 5.0% | 7.6% | 21.3% (2025-07) | 93:9 |
+| greentext | 3 | 2.6% | 5.5% | 9.0% (2024-12) | 59:63 |
+| comics | 2 | 1.5% | 3.5% | 8.4% (2025-01) | 90:33 |
+| Wellthatsucks | 3 | 0.9% | 2.7% | 7.7% (2025-03) | 76:11 |
+| Art | 2 | 1.5% | 2.0% | 14.6% (2023-06, API protest) | 51:5 |
+| gaming | 2 | 0.8% | 1.9% | 4.5% (2025-10) | 18:6 |
+| creepy | 3 | 0.8% | 1.3% | 3.3% (2025-09) | 6:3 |
+| cats | 2 | 0.2% | 0.3% | 1.1% (2026-02) | 2:0 |
+| food | 3 | 0.0% | 0.1% | 1.0% (2026-03) | 0:0 |
+| NatureIsFuckingLit | 3 | 0.1% | 0.1% | 0.7% (2023-02) | 0:0 |
+| *reaction:* nottheonion | 3 | 33.4% | 43.4% | 64.7% (2025-04) | 832:223 |
+| *reaction:* insanepeoplefacebook | 3 | 34.4% | 41.6% | 53.2% (2025-03) | 2385:545 |
+| *reaction:* AdviceAnimals | 2 | 9.3% | 39.5% | 70.0% (2024-10) | 2015:275 |
+| *reaction:* ThatsInsane | 2 | 14.3% | 20.9% | 48.4% (2026-03) | 419:95 |
+| *reaction:* BlackPeopleTwitter | 2 | 9.0% | 15.3% | 24.5% (2025-01) | 723:101 |
+| *reaction:* BrandNewSentence | 3 | 4.2% | 8.1% | 12.9% (2024-07) | 197:125 |
+| *reaction:* SipsTea | 3 | 1.2% | 3.9% | 17.3% (2026-06) | 102:20 |
+| *reaction:* Whatcouldgowrong | 2 | 1.7% | 2.8% | 6.7% (2024-10) | 50:17 |
+| *reaction:* HolUp | 2 | 1.9% | 1.9% | 3.9% (2024-03) | 33:12 |
+| *reaction:* NonPoliticalTwitter | 3 | 0.9% | 1.0% | 2.8% (2024-02) | 12:7 |
+| *reaction:* KidsAreFuckingStupid | 2 | 0.5% | 0.7% | 1.9% (2026-03) | 7:2 |
+
+Reading: r/videos changes the first batch's conclusion that no
+general-audience sub moved with r/pics. It ran at 6–15% a month through
+mid-2025, reached 34% in 2025-09 and has been 72–88% political every month
+since 2025-10, above r/pics' own peak; a 20-title sample from 2026-03 reads as
+political news clips (Epstein files, Iran, Trump, the SAVE Act). The other
+new general-audience subs stay low, apart from r/HistoryMemes at a steady
+16–17% (its subject is history, often political) and r/todayilearned at a
+flat ~11%. Among reaction subs, r/nottheonion and r/insanepeoplefacebook sit
+with the high group at 42–43%, and r/AdviceAnimals jumped from ~10% to 60–70%
+in the 2024 election months and has stayed at 30–60% since. The negative
+control holds: r/NonPoliticalTwitter stays at 1%. Most front pages lean left;
+r/greentext is the first to lean right, narrowly (59:63), and
+r/BrandNewSentence is the closest to even so far (197:125). r/greentext is
+counted as general audience: its format is storytelling, not commentary on
+people and events.
