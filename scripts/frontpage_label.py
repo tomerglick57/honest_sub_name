@@ -11,6 +11,9 @@ polling while the census runs. Resumable by id.
 --labeler hybrid : TypeSafe Jev first, one title per call (honest_sub.topic_jev);
                    titles under its confidence threshold go to gemma. Rows
                    record which model decided ("m") and Jev's confidence.
+                   With TYPESAFE_BASE_URL at a Jevstiller proxy (screen_subs.sh
+                   does that), rows its local model decided are tagged
+                   "jevstiller/<jev version>/choice-v1" (no Jev credit spent).
 """
 import argparse, concurrent.futures as cf, datetime as dt, json, pathlib, sys, threading, time
 from collections import defaultdict
@@ -105,7 +108,7 @@ def main():
             except Exception as e:
                 print(f"  !! jev {c['id']}: {type(e).__name__}: {str(e)[:100]}", flush=True)
                 return c, None
-        low, n = [], 0
+        low, n, n_local = [], 0, 0
         with cf.ThreadPoolExecutor(args.jev_concurrency) as ex, open(out, "a") as fh:
             for c, res in ex.map(one, items):
                 if res is None:
@@ -113,10 +116,10 @@ def main():
                 l, conf, tag = res
                 if conf >= THRESH:
                     fh.write(json.dumps({"id": c["id"], "label": l, "m": tag, "conf": round(conf, 3)}) + "\n")
-                    done.add(c["id"]); n += 1
+                    done.add(c["id"]); n += 1; n_local += tag.startswith("jevstiller/")
                 else:
                     jev_conf[c["id"]] = (l, round(conf, 3)); low.append(c)
-        return n, low
+        return n, n_local, low
 
     t0, total = time.time(), 0
     print(f"{len(done)} already labeled", flush=True)
@@ -136,9 +139,9 @@ def main():
             head = pending[:BATCH * SLICE]
             note = ""
             if args.labeler == "hybrid":
-                n_jev, head = jev_pass(head)
+                n_jev, n_local, head = jev_pass(head)
                 total += n_jev
-                note = f", jev decided {n_jev:,} and passed {len(head):,} to gemma"
+                note = f", jev decided {n_jev:,} ({n_local:,} locally, via Jevstiller) and passed {len(head):,} to gemma"
             chunks = [head[i:i + BATCH] for i in range(0, len(head), BATCH)]
             with cf.ThreadPoolExecutor(args.concurrency) as ex:
                 total += sum(ex.map(work, chunks))

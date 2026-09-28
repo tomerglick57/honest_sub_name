@@ -8,11 +8,16 @@ sided titles P. But its confidence is informative: at >= THRESH (78% of
 titles) it agrees with production 96%, below it ~50%. Routing the rest to
 gemma ("hybrid") scored 97.7% / 87.0% on the same rows, above gemma-fast's
 own 96.2% / 86.2%, with a fifth of the LAN calls.
+
+From 2026-09-28 the calls can go through a local Jevstiller proxy
+(scripts/jevstiller.sh), whose confidence floor must equal THRESH: replayed on
+the 239,347 recorded answers it made the credit last 1.9x with every screening
+number within 0.5 pp (scripts/jevstiller_trial/README.md).
 """
 from __future__ import annotations
 
-THRESH = 0.8
-TAG_PREFIX = "jev"  # full tag is f"{model}/choice-v1", model from the response
+THRESH = 0.8        # the hybrid's gate; scripts/jevstiller.toml's confidence_floor must match (jevstiller.sh checks)
+TAG_PREFIX = "jev"  # full tag is f"{model}/choice-v1", model from the response; "jevstiller/..." when answered locally
 
 QUESTION = {
     "label": {
@@ -35,7 +40,11 @@ QUESTION = {
 
 
 def label_one(ts, title: str) -> tuple[str, float, str]:
-    """Return (label, confidence, model_tag) for one title."""
+    """Return (label, confidence, model_tag) for one title. Behind a Jevstiller proxy (TYPESAFE_BASE_URL, see
+    scripts/jevstiller.sh) an answer from its local model spends no Jev tokens; its tag is
+    jevstiller/<the Jev version it was distilled from>/choice-v1."""
     resp = ts.ask(" ".join((title or "").split())[:220] or "(untitled)", QUESTION)
     a = resp["answers"]["label"]
-    return a["choice"], float(a.get("confidence", 0.0)), f"{resp.get('model', 'jev')}/choice-v1"
+    local = (resp.get("usage") or {}).get("input_tokens") == 0
+    tag = f"{'jevstiller/' if local else ''}{resp.get('model', 'jev')}/choice-v1"
+    return a["choice"], float(a.get("confidence", 0.0)), tag

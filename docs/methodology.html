@@ -45,7 +45,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 <nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="honest_audit.html">Audit</a><a href="methodology.html" aria-current="page">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
 <div class="wrap">
 <h1>Audience Signal Methodology</h1>
-<p class="mut">Rendered from <a href="audience-methodology.md">audience-methodology.md</a>, last changed 2026-09-19. Pre-registered metric definitions first, then the execution log in the order things actually happened, failures included.</p>
+<p class="mut">Rendered from <a href="audience-methodology.md">audience-methodology.md</a>, last changed 2026-09-28. Pre-registered metric definitions first, then the execution log in the order things actually happened, failures included.</p>
 <div class="toc"><b>Contents</b>
 <ul>
 <li><a href="#1-why-moderation-alone-is-not-enough">1. Why moderation alone is not enough</a></li>
@@ -79,6 +79,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 <li><a href="#r-pics-census-and-the-front-page-monitor-2026-09-12">r/pics census and the front-page monitor (2026-09-12)</a></li>
 <li><a href="#typesafe-jev-trial-and-the-hybrid-labeler-2026-09-17">TypeSafe Jev trial and the hybrid labeler (2026-09-17)</a></li>
 <li><a href="#sub-screening-2026-09-17-to-09-19-24-subs-2023-on">Sub screening (2026-09-17 to 09-19): 24 subs, 2023 on</a></li>
+<li><a href="#jevstiller-in-front-of-jev-2026-09-28">Jevstiller in front of Jev (2026-09-28)</a></li>
 </ul>
 </li>
 </ul>
@@ -1387,6 +1388,72 @@ the monitor page.</p>
 server error" for 22 r/memes months in one burst; the census gave up and
 the follower polled forever. census.py now retries in passes and writes
 <code>_done.json</code>; screen_subs.sh skips a sub whose census dies before counts.</p>
+<h3 id="jevstiller-in-front-of-jev-2026-09-28">Jevstiller in front of Jev (2026-09-28)</h3>
+<p>The TypeSafe credit ran out on 09-19, partway through r/clevercomebacks;
+the subs screened after that went all-gemma. Jevstiller
+(https://github.com/tomerglick57/Jevstiller) sits between our client and
+Jev: it learns a small local model from Jev's own answers, answers the
+titles it is sure of and forwards the rest, so the same credit labels more
+titles. Its guarantee was about Jev's <em>label</em>; the hybrid also uses Jev's
+<em>confidence</em> (below 0.8 the title goes to gemma), so it was tested on that.</p>
+<p><strong>Test, no credit spent</strong> (<code>scripts/jevstiller_trial/</code>, README there). The
+239,347 Jev answers the hybrid recorded (19 subs, jev-1.13.0) were replayed
+through Jevstiller in the order the screening lanes ran them; the hybrid's
+gate was re-run on what came back and the screening numbers recomputed on
+the same titles. Jev's confidence is the peakedness of its distribution,
+<code>(4·pmax − 1)/3</code>, so its top probability was rebuilt exactly.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Jevstiller</th>
+<th>titles per credit</th>
+<th>L / R since 2024</th>
+<th>reaction subs 2024+</th>
+<th>worst sub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.3.4, no floor</td>
+<td>3.6x</td>
+<td>−7.3% / −10.0%</td>
+<td>−1.7 pp</td>
+<td>−3.8 pp</td>
+</tr>
+<tr>
+<td>0.4.0, floor 0.8, bge-small</td>
+<td>1.7x</td>
+<td>−0.5% / −0.9%</td>
+<td>−0.1 pp</td>
+<td>−0.3 pp</td>
+</tr>
+<tr>
+<td>0.4.0, floor 0.8, bge-base</td>
+<td>1.9x</td>
+<td>−0.9% / −1.1%</td>
+<td>−0.2 pp</td>
+<td>−0.5 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without a floor the local model reports its own confidence, which runs
+higher than Jev's exactly where Jev hesitates (median 0.90 vs 0.66 on the
+titles concerned), so titles the gate sends to gemma kept a confident local
+"not political": the error always pointed one way. 0.4.0's
+<code>confidence_floor</code> counts "Jev would have been below 0.8" as a mistake in
+calibration and audit, and forwards those titles; with it every sub stayed
+within 0.5 pp. The guarantee is an average over traffic, so a single
+sub-month can still move more (up to 4.2 pp). A larger calibration set did
+not help. A test of the real proxy with our unmodified client matched, and
+with <code>key_ttl_s = 300</code> local answers stop 5 minutes after the credit runs
+out, after which the 402s send titles to gemma as before.</p>
+<p>Decision: from 2026-09-28 the hybrid's Jev calls go through
+<code>jevstiller serve</code> 0.4.0 (<code>scripts/jevstiller.sh</code>, <code>scripts/jevstiller.toml</code>:
+floor 0.8 = the gate, bge-base on the GPU, target agreement 0.98);
+<code>screen_subs.sh</code> starts it, <code>JEVSTILLER=0</code> bypasses it. Rows its local
+model decided are tagged <code>jevstiller/jev-1.13.0/choice-v1</code>, so every number
+can say which labeler produced it. On reaction subs it answers only 11-33%
+of titles itself; a new question bootstraps on ~5k Jev answers.</p>
 </div>
 </body>
 </html>

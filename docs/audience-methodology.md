@@ -828,3 +828,46 @@ Operational note: on the night of 09-17/18 the archive answered "Internal
 server error" for 22 r/memes months in one burst; the census gave up and
 the follower polled forever. census.py now retries in passes and writes
 `_done.json`; screen_subs.sh skips a sub whose census dies before counts.
+
+### Jevstiller in front of Jev (2026-09-28)
+
+The TypeSafe credit ran out on 09-19, partway through r/clevercomebacks;
+the subs screened after that went all-gemma. Jevstiller
+(https://github.com/tomerglick57/Jevstiller) sits between our client and
+Jev: it learns a small local model from Jev's own answers, answers the
+titles it is sure of and forwards the rest, so the same credit labels more
+titles. Its guarantee was about Jev's *label*; the hybrid also uses Jev's
+*confidence* (below 0.8 the title goes to gemma), so it was tested on that.
+
+**Test, no credit spent** (`scripts/jevstiller_trial/`, README there). The
+239,347 Jev answers the hybrid recorded (19 subs, jev-1.13.0) were replayed
+through Jevstiller in the order the screening lanes ran them; the hybrid's
+gate was re-run on what came back and the screening numbers recomputed on
+the same titles. Jev's confidence is the peakedness of its distribution,
+`(4·pmax − 1)/3`, so its top probability was rebuilt exactly.
+
+| Jevstiller | titles per credit | L / R since 2024 | reaction subs 2024+ | worst sub |
+|---|---|---|---|---|
+| 0.3.4, no floor | 3.6x | −7.3% / −10.0% | −1.7 pp | −3.8 pp |
+| 0.4.0, floor 0.8, bge-small | 1.7x | −0.5% / −0.9% | −0.1 pp | −0.3 pp |
+| 0.4.0, floor 0.8, bge-base | 1.9x | −0.9% / −1.1% | −0.2 pp | −0.5 pp |
+
+Without a floor the local model reports its own confidence, which runs
+higher than Jev's exactly where Jev hesitates (median 0.90 vs 0.66 on the
+titles concerned), so titles the gate sends to gemma kept a confident local
+"not political": the error always pointed one way. 0.4.0's
+`confidence_floor` counts "Jev would have been below 0.8" as a mistake in
+calibration and audit, and forwards those titles; with it every sub stayed
+within 0.5 pp. The guarantee is an average over traffic, so a single
+sub-month can still move more (up to 4.2 pp). A larger calibration set did
+not help. A test of the real proxy with our unmodified client matched, and
+with `key_ttl_s = 300` local answers stop 5 minutes after the credit runs
+out, after which the 402s send titles to gemma as before.
+
+Decision: from 2026-09-28 the hybrid's Jev calls go through
+`jevstiller serve` 0.4.0 (`scripts/jevstiller.sh`, `scripts/jevstiller.toml`:
+floor 0.8 = the gate, bge-base on the GPU, target agreement 0.98);
+`screen_subs.sh` starts it, `JEVSTILLER=0` bypasses it. Rows its local
+model decided are tagged `jevstiller/jev-1.13.0/choice-v1`, so every number
+can say which labeler produced it. On reaction subs it answers only 11-33%
+of titles itself; a new question bootstraps on ~5k Jev answers.

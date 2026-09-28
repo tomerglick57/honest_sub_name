@@ -1,0 +1,19 @@
+# Wire test proxy (jevstiller 0.4.0): jevstiller serve --config scripts/jevstiller_trial/proxy.toml
+# The settings the Jevstiller session recommended for honest_sub_name.
+[server]
+host = "127.0.0.1"
+port = 18993
+data_dir = "/tmp/jvs-proxy"
+log_format = "text"
+
+[proxy]
+upstream = "http://127.0.0.1:18992"
+key_ttl_s = 300             # workaround for #2: local answers stop 5 min after Jev last answered for the key
+
+[manager]
+confidence_floor = 0.8      # the number honest_sub's hybrid compares with
+
+[encoder]
+spec = "small"
+backend = "onnx"
+device = "cpu"

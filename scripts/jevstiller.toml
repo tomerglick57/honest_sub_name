@@ -1,0 +1,25 @@
+# Jevstiller (github.com/tomerglick57/Jevstiller) in front of TypeSafe Jev for the hybrid labeler
+# (frontpage_label.py --labeler hybrid). scripts/jevstiller.sh starts it; screen_subs.sh points TYPESAFE_BASE_URL
+# at it (JEVSTILLER=0 to call Jev directly). Paths are relative to the repo root, where jevstiller.sh runs it.
+#
+# Validated 2026-09-27 on the 239,347 recorded Jev answers (scripts/jevstiller_trial/README.md): with the floor at
+# the hybrid's gate, 1.90x titles per credit and every published screening number within 0.5 pp.
+# Install: uv tool install "jevstiller[gpu]==0.4.0"
+
+[server]
+host = "127.0.0.1"                    # not on the LAN
+port = 18080
+data_dir = "data/jevstiller"          # gitignored; holds the titles, the students and admin.token (jevstiller.sh
+                                      # creates the token and passes it with --admin-token-file)
+log_format = "text"
+
+[proxy]
+upstream = "https://api.typesafe.ai"
+key_ttl_s = 300                       # when the credit runs out (402), local answers stop 5 min after Jev's last answer
+
+[manager]
+target_agreement = 0.98
+confidence_floor = 0.8                # must equal honest_sub.topic_jev.THRESH; jevstiller.sh refuses to start otherwise
+
+[encoder]
+spec = "base"                         # bge-base, on the GPU when CUDA is there (1.90x vs 1.73x for bge-small)
