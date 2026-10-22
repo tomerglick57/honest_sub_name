@@ -45,7 +45,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 <nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="honest_audit.html">Audit</a><a href="methodology.html" aria-current="page">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
 <div class="wrap">
 <h1>Audience Signal Methodology</h1>
-<p class="mut">Rendered from <a href="audience-methodology.md">audience-methodology.md</a>, last changed 2026-09-28. Pre-registered metric definitions first, then the execution log in the order things actually happened, failures included.</p>
+<p class="mut">Rendered from <a href="audience-methodology.md">audience-methodology.md</a>, last changed 2026-10-22. Pre-registered metric definitions first, then the execution log in the order things actually happened, failures included.</p>
 <div class="toc"><b>Contents</b>
 <ul>
 <li><a href="#1-why-moderation-alone-is-not-enough">1. Why moderation alone is not enough</a></li>
@@ -81,6 +81,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 <li><a href="#sub-screening-2026-09-17-to-09-19-24-subs-2023-on">Sub screening (2026-09-17 to 09-19): 24 subs, 2023 on</a></li>
 <li><a href="#jevstiller-in-front-of-jev-2026-09-28">Jevstiller in front of Jev (2026-09-28)</a></li>
 <li><a href="#sub-screening-batches-2-and-3-2026-09-20-to-09-28-24-more-su">Sub screening, batches 2 and 3 (2026-09-20 to 09-28): 24 more subs</a></li>
+<li><a href="#labeler-for-the-next-subs-2026-10-23-jev-1-14-clef-flash-gem">Labeler for the next subs (2026-10-23): jev-1.14, Clef-Flash, gemma alone</a></li>
 </ul>
 </li>
 </ul>
@@ -1685,6 +1686,248 @@ r/greentext is the first to lean right, narrowly (59:63), and
 r/BrandNewSentence is the closest to even so far (197:125). r/greentext is
 counted as general audience: its format is storytelling, not commentary on
 people and events.</p>
+<h3 id="labeler-for-the-next-subs-2026-10-23-jev-1-14-clef-flash-gem">Labeler for the next subs (2026-10-23): jev-1.14, Clef-Flash, gemma alone</h3>
+<p>The ~76 subs on the audit page that were never screened need the same
+front-page labels, so the labeler came first: it sets the cost, and it decides
+which published numbers the new ones are comparable with. The screening used
+two: gemma alone (r/pics and 17 subs) and the Jev hybrid (31 subs, the last 12
+through Jevstiller). Three things had changed since:</p>
+<ul>
+<li>TypeSafe's <code>jev-latest</code> now answers with <strong>jev-1.14.0</strong> (announced
+  2026-10-14; a probe on 10-23). The 0.8 gate, the 239,347 recorded answers
+  and Jevstiller's students are all 1.13's.</li>
+<li><strong>Clef-Flash</strong> (Cloudflare, open weights, Apache-2.0, 9B on Qwen3.5) answers
+  Jev's request format on the local RTX 3090 (<code>scripts/clef_serve.py</code>).
+  Trialled on 2026-10-06 on the 1,011 r/pics trial titles
+  (<code>scripts/clef_trial.py</code>): alone it scores 86.2% / 69.7% against the
+  reference (Jev 88.9% / 69.3%); its confidence tops out near 0.95, so at the
+  0.8 gate it answers 60% of titles itself (Jev 78%), agreeing with
+  production on 98.5% of them. Served one title at a time it does 2.6
+  titles/s. <code>scripts/clef_label.py</code> runs the release's own scoring path on 32
+  titles per forward pass at 12 titles/s: 1,010 of the 1,011 trial labels as
+  served, confidences within 0.03 (at batch 1 without the fast kernels the
+  first 300 came back exactly as served).</li>
+<li><strong>The LAN host labels ~7x faster</strong> than in September: ~33,000 titles/hr at
+  2 concurrent (9,572 in 1,049 s), ~44,000/hr on whole front pages, against
+  ~4,500. Its labels did not change: the first five production batches of
+  r/funny, r/videos and r/AdviceAnimals, replayed title for title, came back
+  600 of 600 identical, and 598 of 600 on a second run (<code>labeler_check.py
+  replay</code>): the server batches concurrent requests together, which now and
+  then tips a near-tie.</li>
+</ul>
+<p><strong>The check</strong> (<code>scripts/labeler_check.py</code>; data in <code>data/out/labeler_check/</code>).
+Two sets. The 1,011 r/pics trial titles carry accuracy: the reference is gemma
+with reasoning on the 261-title validation set. Comparability is carried by a
+seeded sample of every screened sub's front page in the screening's window
+(2023-01 to 2026-08), stratified by period (2023, 2024 on) and production label
+(up to 150 O and 60 each of P, L and R per period; 24,526 titles in 49 subs),
+weighted back to the published numbers, which the strata reproduce exactly.
+Every title got live jev-1.14.0 (25,520 calls, $0.54) and Clef-Flash; titles
+without a production gemma label got gemma fast (9,572). A candidate is a
+hybrid: its first model's answer at confidence &gt;= the gate, gemma fast below.
+The pass bar was set before the run (the Jevstiller trial's): no sub's
+political share moving more than 1 pp in either period, L and R since 2024
+within 10% wherever production has at least 100. A move beyond the bar fails
+when it stays beyond it after sampling error (95%), and is "unresolved"
+otherwise.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>on the r/pics trial titles</th>
+<th>vs reference: political-vs-not / 4-way</th>
+<th>vs production</th>
+<th>answers itself</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gemma fast (production)</td>
+<td>96.2% / 86.2%</td>
+<td>--</td>
+<td>--</td>
+</tr>
+<tr>
+<td>jev-1.13 &gt;= 0.8 (the screening's hybrid)</td>
+<td>97.7% / 87.0%</td>
+<td>98.4% / 97.0%</td>
+<td>78.4%</td>
+</tr>
+<tr>
+<td>jev-1.14 &gt;= 0.8</td>
+<td>96.6% / 85.1%</td>
+<td>98.4% / 97.0%</td>
+<td>78.3%</td>
+</tr>
+<tr>
+<td>jev-1.14 &gt;= 0.9</td>
+<td>97.3% / 86.6%</td>
+<td>99.4% / 99.0%</td>
+<td>70.3%</td>
+</tr>
+<tr>
+<td>Clef-Flash &gt;= 0.7</td>
+<td>96.2% / 86.2%</td>
+<td>98.3% / 98.1%</td>
+<td>71.4%</td>
+</tr>
+<tr>
+<td>Clef-Flash &gt;= 0.8</td>
+<td>96.2% / 86.2%</td>
+<td>99.1% / 99.1%</td>
+<td>60.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>jev-1.14 is close to 1.13: on the 13,942 sampled titles with a recorded 1.13
+answer it gives the same political-vs-not label on 95.9% (4-way 93.7%), and
+its confidence moved slightly up (median 0.91 to 0.92).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>per sub (49)</th>
+<th>ok</th>
+<th>unresolved</th>
+<th>fail</th>
+<th>mean move, general / reaction 2024+</th>
+<th>worst sub-period</th>
+<th>first model answers, general / reaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gemma alone</td>
+<td>41</td>
+<td>8</td>
+<td>0</td>
+<td>+0.01 / +0.15 pp</td>
+<td>+3.2 pp (insanepeoplefacebook 2023)</td>
+<td>--</td>
+</tr>
+<tr>
+<td>jev-1.14 &gt;= 0.8</td>
+<td>36</td>
+<td>8</td>
+<td>5</td>
+<td>+0.13 / -0.77 pp</td>
+<td>+5.0 pp (todayilearned 2024+)</td>
+<td>92% / 75%</td>
+</tr>
+<tr>
+<td>jev-1.14 &gt;= 0.9</td>
+<td>41</td>
+<td>8</td>
+<td>0</td>
+<td>+0.05 / -0.19 pp</td>
+<td>+2.8 pp (todayilearned 2024+)</td>
+<td>85% / 63%</td>
+</tr>
+<tr>
+<td>Clef-Flash &gt;= 0.7</td>
+<td>35</td>
+<td>12</td>
+<td>2</td>
+<td>-0.33 / -1.04 pp</td>
+<td>-3.2 pp (AdviceAnimals 2024+)</td>
+<td>87% / 64%</td>
+</tr>
+<tr>
+<td>Clef-Flash &gt;= 0.8</td>
+<td>38</td>
+<td>10</td>
+<td>1</td>
+<td>-0.18 / -0.51 pp</td>
+<td>+2.9 pp (insanepeoplefacebook 2023)</td>
+<td>78% / 45%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The five jev-1.14 &gt;= 0.8 failures are the screening's own two labelers
+disagreeing: four are subs that gemma labeled (r/AdviceAnimals -3.2 pp
+2024+, r/todayilearned +5.0, r/ThatsInsane, and r/clevercomebacks, 87% gemma)
+and one is r/TikTokCringe's R count. On r/todayilearned Jev calls history
+political (the Civil War, Pearl Harbor, Jefferson's Bible) where gemma says O.
+The published table mixes labelers whose numbers differ by several points on
+some subs.</p>
+<p><strong>Gemma's label depends on its batch-mates.</strong> Gemma labels 40 titles per
+request, and a borderline title's label moves with the other 39. 400
+sampled titles that production had labeled with gemma (politics-enriched by
+the stratification) were labeled again (<code>labeler_check.py gemma --repeat</code>,
+then <code>context</code>, run twice): in the same batches, 99.8-100% the same
+political-vs-not; against production's labels, given in other batches, 92.0%;
+shuffled across subs, 89.5-90.8%; each title among 36 weighted draws from its
+own sub's front page, 91.2-91.5%. The moves run mostly from P, L or R to O when
+a batch is dense with politics. Labels reproduce given their batches, so the
+published numbers do, but a title's label is not a property of the title
+alone, and that limits how precisely any sample-based check can compare
+labelers.</p>
+<p><strong>Whole front pages.</strong> Because of that, the decisive comparison was run on
+the published population itself: every front-page title of a sub in the window
+relabeled by gemma alone, batched the way <code>frontpage_label.py --labeler gemma</code>
+batches (<code>labeler_check.py stream</code>; 53,157 titles, no failed batches).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>sub (published by)</th>
+<th>2023</th>
+<th>2024 on</th>
+<th>L / R since 2024</th>
+<th>same label: political-vs-not / 4-way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r/WhitePeopleTwitter (Jev 56%, gemma 44%)</td>
+<td>47.8% -&gt; 49.0%</td>
+<td>48.8% -&gt; 48.5%</td>
+<td>2,356 -&gt; 2,499 / 339 -&gt; 376</td>
+<td>91.6% / 85.2%</td>
+</tr>
+<tr>
+<td>r/insanepeoplefacebook (gemma 42%, Jev 41%, Jevstiller 17%)</td>
+<td>34.4% -&gt; 32.7%</td>
+<td>41.6% -&gt; 40.3%</td>
+<td>2,385 -&gt; 2,400 / 545 -&gt; 506</td>
+<td>91.0% / 85.4%</td>
+</tr>
+<tr>
+<td>r/MadeMeSmile (gemma 55%, Jev 45%)</td>
+<td>1.5% -&gt; 1.6%</td>
+<td>2.7% -&gt; 2.7%</td>
+<td>69 -&gt; 67 / 6 -&gt; 3</td>
+<td>99.4% / 99.3%</td>
+</tr>
+<tr>
+<td>r/AdviceAnimals (gemma), batch-mates reshuffled within each month</td>
+<td>9.3% -&gt; 9.5%</td>
+<td>39.5% -&gt; 39.2%</td>
+<td>2,015 -&gt; 1,928 / 275 -&gt; 276</td>
+<td>94.7% / 90.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the two reaction subs gemma alone and the Jev hybrid give a different
+political-vs-not label to 8-9% of titles (0.6% on r/MadeMeSmile), and gemma
+disagrees with itself on 5% of r/AdviceAnimals' titles when only the
+batch-mates change; summed over a sub the moves largely cancel.
+Batch context alone moves a published share by 0.2-0.3 pp. The two labelers
+the screening mixed differ by up to 1.7 pp (r/insanepeoplefacebook 2023)
+and, on L and R counts, by up to 11%. The sample put gemma alone at +3.2 pp
+on that same sub-period, the opposite sign: there the fresh labels came from
+politics-dense batches, which is why the per-sub table above reads as a
+screen, not a measurement, for any candidate that leans on new gemma labels.</p>
+<p><strong>Proposed (not yet adopted):</strong> gemma alone for the next subs. It is free,
+reproducible given its batches, and it produced r/pics and 17 of the 48
+screened subs; on whole front pages it lands within 1.7 pp of the Jev
+hybrid's published shares (batch context alone moves them 0.2-0.3 pp). At the
+host's current rate, the 76 subs' daily top 10 from 2023 (~1M titles) is
+~23 hours at 2 concurrent, or ~8 hours labeling every third day. The
+alternative is speed: jev-1.14 at a 0.9 gate (no sub failed in the sample)
+does the same in ~8 hours for ~$21, with an external model that changes
+version under its alias. Clef-Flash stays the free fallback if the LAN host is
+unavailable: it needs ~23 hours of the local GPU for the same load and
+resolved fewer subs. Optionally, relabeling the 31 hybrid subs with gemma
+alone (~10 hours) would put the whole screening table on one labeler; on the
+three subs above that moves shares by up to 1.7 pp and changes no reading.</p>
 </div>
 </body>
 </html>

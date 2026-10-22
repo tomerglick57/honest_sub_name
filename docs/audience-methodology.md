@@ -925,3 +925,128 @@ r/greentext is the first to lean right, narrowly (59:63), and
 r/BrandNewSentence is the closest to even so far (197:125). r/greentext is
 counted as general audience: its format is storytelling, not commentary on
 people and events.
+
+### Labeler for the next subs (2026-10-23): jev-1.14, Clef-Flash, gemma alone
+
+The ~76 subs on the audit page that were never screened need the same
+front-page labels, so the labeler came first: it sets the cost, and it decides
+which published numbers the new ones are comparable with. The screening used
+two: gemma alone (r/pics and 17 subs) and the Jev hybrid (31 subs, the last 12
+through Jevstiller). Three things had changed since:
+
+* TypeSafe's `jev-latest` now answers with **jev-1.14.0** (announced
+  2026-10-14; a probe on 10-23). The 0.8 gate, the 239,347 recorded answers
+  and Jevstiller's students are all 1.13's.
+* **Clef-Flash** (Cloudflare, open weights, Apache-2.0, 9B on Qwen3.5) answers
+  Jev's request format on the local RTX 3090 (`scripts/clef_serve.py`).
+  Trialled on 2026-10-06 on the 1,011 r/pics trial titles
+  (`scripts/clef_trial.py`): alone it scores 86.2% / 69.7% against the
+  reference (Jev 88.9% / 69.3%); its confidence tops out near 0.95, so at the
+  0.8 gate it answers 60% of titles itself (Jev 78%), agreeing with
+  production on 98.5% of them. Served one title at a time it does 2.6
+  titles/s. `scripts/clef_label.py` runs the release's own scoring path on 32
+  titles per forward pass at 12 titles/s: 1,010 of the 1,011 trial labels as
+  served, confidences within 0.03 (at batch 1 without the fast kernels the
+  first 300 came back exactly as served).
+* **The LAN host labels ~7x faster** than in September: ~33,000 titles/hr at
+  2 concurrent (9,572 in 1,049 s), ~44,000/hr on whole front pages, against
+  ~4,500. Its labels did not change: the first five production batches of
+  r/funny, r/videos and r/AdviceAnimals, replayed title for title, came back
+  600 of 600 identical, and 598 of 600 on a second run (`labeler_check.py
+  replay`): the server batches concurrent requests together, which now and
+  then tips a near-tie.
+
+**The check** (`scripts/labeler_check.py`; data in `data/out/labeler_check/`).
+Two sets. The 1,011 r/pics trial titles carry accuracy: the reference is gemma
+with reasoning on the 261-title validation set. Comparability is carried by a
+seeded sample of every screened sub's front page in the screening's window
+(2023-01 to 2026-08), stratified by period (2023, 2024 on) and production label
+(up to 150 O and 60 each of P, L and R per period; 24,526 titles in 49 subs),
+weighted back to the published numbers, which the strata reproduce exactly.
+Every title got live jev-1.14.0 (25,520 calls, $0.54) and Clef-Flash; titles
+without a production gemma label got gemma fast (9,572). A candidate is a
+hybrid: its first model's answer at confidence >= the gate, gemma fast below.
+The pass bar was set before the run (the Jevstiller trial's): no sub's
+political share moving more than 1 pp in either period, L and R since 2024
+within 10% wherever production has at least 100. A move beyond the bar fails
+when it stays beyond it after sampling error (95%), and is "unresolved"
+otherwise.
+
+| on the r/pics trial titles | vs reference: political-vs-not / 4-way | vs production | answers itself |
+|---|---|---|---|
+| gemma fast (production) | 96.2% / 86.2% | -- | -- |
+| jev-1.13 >= 0.8 (the screening's hybrid) | 97.7% / 87.0% | 98.4% / 97.0% | 78.4% |
+| jev-1.14 >= 0.8 | 96.6% / 85.1% | 98.4% / 97.0% | 78.3% |
+| jev-1.14 >= 0.9 | 97.3% / 86.6% | 99.4% / 99.0% | 70.3% |
+| Clef-Flash >= 0.7 | 96.2% / 86.2% | 98.3% / 98.1% | 71.4% |
+| Clef-Flash >= 0.8 | 96.2% / 86.2% | 99.1% / 99.1% | 60.3% |
+
+jev-1.14 is close to 1.13: on the 13,942 sampled titles with a recorded 1.13
+answer it gives the same political-vs-not label on 95.9% (4-way 93.7%), and
+its confidence moved slightly up (median 0.91 to 0.92).
+
+| per sub (49) | ok | unresolved | fail | mean move, general / reaction 2024+ | worst sub-period | first model answers, general / reaction |
+|---|---|---|---|---|---|---|
+| gemma alone | 41 | 8 | 0 | +0.01 / +0.15 pp | +3.2 pp (insanepeoplefacebook 2023) | -- |
+| jev-1.14 >= 0.8 | 36 | 8 | 5 | +0.13 / -0.77 pp | +5.0 pp (todayilearned 2024+) | 92% / 75% |
+| jev-1.14 >= 0.9 | 41 | 8 | 0 | +0.05 / -0.19 pp | +2.8 pp (todayilearned 2024+) | 85% / 63% |
+| Clef-Flash >= 0.7 | 35 | 12 | 2 | -0.33 / -1.04 pp | -3.2 pp (AdviceAnimals 2024+) | 87% / 64% |
+| Clef-Flash >= 0.8 | 38 | 10 | 1 | -0.18 / -0.51 pp | +2.9 pp (insanepeoplefacebook 2023) | 78% / 45% |
+
+The five jev-1.14 >= 0.8 failures are the screening's own two labelers
+disagreeing: four are subs that gemma labeled (r/AdviceAnimals -3.2 pp
+2024+, r/todayilearned +5.0, r/ThatsInsane, and r/clevercomebacks, 87% gemma)
+and one is r/TikTokCringe's R count. On r/todayilearned Jev calls history
+political (the Civil War, Pearl Harbor, Jefferson's Bible) where gemma says O.
+The published table mixes labelers whose numbers differ by several points on
+some subs.
+
+**Gemma's label depends on its batch-mates.** Gemma labels 40 titles per
+request, and a borderline title's label moves with the other 39. 400
+sampled titles that production had labeled with gemma (politics-enriched by
+the stratification) were labeled again (`labeler_check.py gemma --repeat`,
+then `context`, run twice): in the same batches, 99.8-100% the same
+political-vs-not; against production's labels, given in other batches, 92.0%;
+shuffled across subs, 89.5-90.8%; each title among 36 weighted draws from its
+own sub's front page, 91.2-91.5%. The moves run mostly from P, L or R to O when
+a batch is dense with politics. Labels reproduce given their batches, so the
+published numbers do, but a title's label is not a property of the title
+alone, and that limits how precisely any sample-based check can compare
+labelers.
+
+**Whole front pages.** Because of that, the decisive comparison was run on
+the published population itself: every front-page title of a sub in the window
+relabeled by gemma alone, batched the way `frontpage_label.py --labeler gemma`
+batches (`labeler_check.py stream`; 53,157 titles, no failed batches).
+
+| sub (published by) | 2023 | 2024 on | L / R since 2024 | same label: political-vs-not / 4-way |
+|---|---|---|---|---|
+| r/WhitePeopleTwitter (Jev 56%, gemma 44%) | 47.8% -> 49.0% | 48.8% -> 48.5% | 2,356 -> 2,499 / 339 -> 376 | 91.6% / 85.2% |
+| r/insanepeoplefacebook (gemma 42%, Jev 41%, Jevstiller 17%) | 34.4% -> 32.7% | 41.6% -> 40.3% | 2,385 -> 2,400 / 545 -> 506 | 91.0% / 85.4% |
+| r/MadeMeSmile (gemma 55%, Jev 45%) | 1.5% -> 1.6% | 2.7% -> 2.7% | 69 -> 67 / 6 -> 3 | 99.4% / 99.3% |
+| r/AdviceAnimals (gemma), batch-mates reshuffled within each month | 9.3% -> 9.5% | 39.5% -> 39.2% | 2,015 -> 1,928 / 275 -> 276 | 94.7% / 90.7% |
+
+On the two reaction subs gemma alone and the Jev hybrid give a different
+political-vs-not label to 8-9% of titles (0.6% on r/MadeMeSmile), and gemma
+disagrees with itself on 5% of r/AdviceAnimals' titles when only the
+batch-mates change; summed over a sub the moves largely cancel.
+Batch context alone moves a published share by 0.2-0.3 pp. The two labelers
+the screening mixed differ by up to 1.7 pp (r/insanepeoplefacebook 2023)
+and, on L and R counts, by up to 11%. The sample put gemma alone at +3.2 pp
+on that same sub-period, the opposite sign: there the fresh labels came from
+politics-dense batches, which is why the per-sub table above reads as a
+screen, not a measurement, for any candidate that leans on new gemma labels.
+
+**Proposed (not yet adopted):** gemma alone for the next subs. It is free,
+reproducible given its batches, and it produced r/pics and 17 of the 48
+screened subs; on whole front pages it lands within 1.7 pp of the Jev
+hybrid's published shares (batch context alone moves them 0.2-0.3 pp). At the
+host's current rate, the 76 subs' daily top 10 from 2023 (~1M titles) is
+~23 hours at 2 concurrent, or ~8 hours labeling every third day. The
+alternative is speed: jev-1.14 at a 0.9 gate (no sub failed in the sample)
+does the same in ~8 hours for ~$21, with an external model that changes
+version under its alias. Clef-Flash stays the free fallback if the LAN host is
+unavailable: it needs ~23 hours of the local GPU for the same load and
+resolved fewer subs. Optionally, relabeling the 31 hybrid subs with gemma
+alone (~10 hours) would put the whole screening table on one labeler; on the
+three subs above that moves shares by up to 1.7 pp and changes no reading.

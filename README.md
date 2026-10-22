@@ -105,6 +105,17 @@ local [Jevstiller](https://github.com/tomerglick57/Jevstiller) proxy
 (`scripts/jevstiller.sh`), which answers the titles it is sure of from a small
 model distilled from Jev's own answers, with a confidence floor equal to the
 gate, so the same credit labels ~1.9x the titles with the numbers unchanged.
+`jev-latest` has answered with jev-1.14.0 since about 2026-10-21; the gate,
+the recorded answers and Jevstiller's students are 1.13's (methodology,
+2026-10-23 entry).
+
+**Clef-Flash, a local stand-in for Jev (2026-10).** Cloudflare's open-weights
+[Clef-Flash](https://huggingface.co/Cloudflare/clef-flash) (9B, Apache-2.0)
+answers Jev's request format on the local RTX 3090. `scripts/clef_serve.py`
+serves it at Jev's endpoint, so `honest_sub/typesafe.py` works unchanged
+(~2.6 titles/s); `scripts/clef_label.py` runs the release's own scoring path
+on 32 titles at a time (~12 titles/s). `scripts/labeler_check.py` compares
+it, jev-1.14 and gemma alone sub by sub against the published screening.
 
 ## Severity is measured, not asked
 

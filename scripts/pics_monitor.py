@@ -16,6 +16,11 @@ SRC = pathlib.Path("data/out/pics_monitor.json")
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data/out/pics_monitor.html")
 BASE_END = "2015-12"  # must match pics_monitor_data.BASE_END
+# screened subs whose format is commentary on people and events, where politics is expected
+REACTION = {"facepalm", "PublicFreakout", "MurderedByWords", "clevercomebacks", "WhitePeopleTwitter",
+            "therewasanattempt", "TikTokCringe", "BlackPeopleTwitter", "AdviceAnimals", "ThatsInsane",
+            "HolUp", "Whatcouldgowrong", "KidsAreFuckingStupid", "SipsTea", "nottheonion",
+            "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence"}
 
 
 def pooled(rows, num, den):
@@ -115,12 +120,7 @@ def screen_rows(d):
     pooled front-page political share for 2023 and for 2024 to the last
     complete month, the peak month, and the left/right split since 2024."""
     gen = d["generated"][:7]
-    # subs whose format is commentary on people and events, where politics is expected
-    reaction = {"facepalm", "PublicFreakout", "MurderedByWords", "clevercomebacks", "WhitePeopleTwitter",
-                "therewasanattempt", "TikTokCringe", "BlackPeopleTwitter", "AdviceAnimals", "ThatsInsane",
-                "HolUp", "Whatcouldgowrong", "KidsAreFuckingStupid", "SipsTea", "nottheonion",
-                "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence"}
-    series = {"pics": [r for r in d["months"] if r.get("censused") and r["month"] >= "2023-01"]}
+    series ={"pics": [r for r in d["months"] if r.get("censused") and r["month"] >= "2023-01"]}
     for f in sorted(pathlib.Path("data/out/screen").glob("*.json")):
         series[f.stem] = json.loads(f.read_text())["months"]
     rows = []
@@ -133,7 +133,7 @@ def screen_rows(d):
         pk = max(big, key=lambda r: r["fp_share"]) if big else None
         if not post or pool("2023-01", "2023-12") is None:
             continue
-        rows.append({"sub": sub, "kind": "reaction" if sub in reaction else "general",
+        rows.append({"sub": sub, "kind": "reaction" if sub in REACTION else "general",
                      "pre": round(pool("2023-01", "2023-12"), 4), "post": round(pool("2024-01", "2100"), 4),
                      "peak": pk["fp_share"] if pk else None, "peak_month": pk["month"] if pk else None,
                      "L": sum(r["fp_L"] for r in post), "R": sum(r["fp_R"] for r in post),
