@@ -66,22 +66,30 @@ Dirichlet prior (Monroe, Colaresi & Quinn 2008).
 
 ## Model
 
-`google/gemma-4-26b-a4b-qat` served by **LM Studio on the Windows host**, so the
-GPU is driven natively rather than through WSL's CUDA layer. Reached over LM
-Studio's OpenAI-compatible server on port 1234.
+`google/gemma-4-31b-qat` served by **LM Studio on a second PC on the LAN**
+(`192.168.1.185:1234`, since 2026-09-08), over its OpenAI-compatible server.
+`honest_sub/llm.py` probes it first; `LMS_BASE` and `LMS_MODEL` override it.
+The host is shared, so batch jobs run at 2 concurrent requests. The earlier
+setup, `google/gemma-4-26b-a4b-qat` in LM Studio on the Windows host, is the
+fallback; results labeled before 2026-09-09 came from it, and the
+methodology's model-migration entry has both models through the same gates.
 
-Two things about this setup are worth writing down, because neither is obvious:
+Things about this setup worth writing down, because none is obvious:
 
-**Reaching the host from WSL.** With `networkingMode=nat` and `firewall=true` in
-`.wslconfig`, the WSL default gateway (`172.23.96.1`) is blocked even though LM
-Studio binds `0.0.0.0`. The host's **LAN address** works. That address is
-DHCP-assigned, so `llm.py` enumerates the host's interfaces via `ipconfig.exe`
-and caches whichever one answers rather than hard-coding it.
+**Reaching the Windows host from WSL** (the fallback). With
+`networkingMode=nat` and `firewall=true` in `.wslconfig`, the WSL default
+gateway (`172.23.96.1`) is blocked even though LM Studio binds `0.0.0.0`. The
+host's **LAN address** works. That address is DHCP-assigned, so `llm.py`
+enumerates the host's interfaces via `ipconfig.exe` and caches whichever one
+answers rather than hard-coding it. The second PC answers on 1234 but drops
+ICMP: test it with a TCP probe, not `ping`.
 
 **Gemma 4 is a reasoning model.** It emits `reasoning_content` alongside
 `content` and spends part of `max_tokens` on it. Too small a budget returns an
 empty `content` string with `finish_reason: "length"` and no error — so the
 client treats that case as a failure rather than passing empty output downstream.
+Bulk title labeling turns reasoning off and sends 40 titles a request with a
+keyed-object schema; `honest_sub/topic.py` records what that changed.
 
 **TypeSafe Jev as a first pass (2026-09-17).** `honest_sub/typesafe.py` calls
 TypeSafe's System One API (key in `.env` as `TYPESAFE_API_KEY`), which returns
@@ -92,6 +100,11 @@ stance. Its confidence is well calibrated, so `scripts/frontpage_label.py
 --labeler hybrid` lets Jev decide titles at confidence ≥ 0.8 and sends the
 rest to gemma; that hybrid scored above gemma-fast on both metrics with a
 fifth of the LAN calls (docs/audience-methodology.md, 2026-09-17 entry).
+Since 2026-09-28 `scripts/screen_subs.sh` sends those Jev calls through a
+local [Jevstiller](https://github.com/tomerglick57/Jevstiller) proxy
+(`scripts/jevstiller.sh`), which answers the titles it is sure of from a small
+model distilled from Jev's own answers, with a confidence floor equal to the
+gate, so the same credit labels ~1.9x the titles with the numbers unchanged.
 
 ## Severity is measured, not asked
 
@@ -247,6 +260,8 @@ Drop the field or calibrate it; do not trust it.
 
 ## Run
 
+The ledger of honest names (the first pipeline, 2026-08):
+
 ```bash
 python3 scripts/harvest_all.py   # top 100 subs + r/Palestine + r/Israel -> data/raw/
 python3 scripts/analyze_all.py   # -> data/sheets/*.md and data/out/honest_names.jsonl
@@ -255,3 +270,15 @@ python3 scripts/analyze_all.py   # -> data/sheets/*.md and data/out/honest_names
 Both are resumable: `harvest_all.py` skips subs already in
 `data/meta/harvest_log.jsonl`, and `analyze_all.py` skips subs already in
 `honest_names.jsonl`.
+
+The front-page measure (census, then each UTC day's ten highest-scoring posts
+labeled), as run for r/pics and the screened subs:
+
+```bash
+python3 scripts/census.py pics                          # every post, month by month -> data/census/pics/
+python3 scripts/frontpage_label.py pics --sample 100    # daily top 10 + 100 random submissions a month
+SUBS="videos funny" scripts/screen_subs.sh              # other subs from 2023-01: census, hybrid labels, data/out/screen/
+python3 scripts/build_site.py                           # every page under docs/
+```
+
+All of them resume where they stopped.

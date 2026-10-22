@@ -52,6 +52,8 @@ def figures():
 
 def build_index():
     figs, upd = figures()
+    n_screen = len(list((ROOT / "data" / "out" / "screen").glob("*.json")))  # one row each in the monitor's panel
+    compare = f", and how {n_screen} other large subs compare" if n_screen else ""
     content = f"""<title>Honest Subreddit</title>
 <style>{CSS}</style>
 <div class="wrap">
@@ -60,7 +62,7 @@ def build_index():
 {figs}
 <ul class="pages">
 <li><a class="t" href="pics_monitor.html">The r/pics Contact Sheet</a>
-<p>A monitor of the political share of r/pics’ front page since 2008: who posts it, who votes it up, what the moderators remove, what the comments say, and how 24 other large subs compare.</p></li>
+<p>A monitor of the political share of r/pics’ front page since 2008: who posts it, who votes it up, what the moderators remove, what the comments say{compare}.</p></li>
 <li><a class="t" href="honest_audit.html">The Honest Subreddit Audit</a>
 <p>Every subreddit run through the funnel, with an honest name and description for each, and deep dives where the gap between the name and the content is largest.</p></li>
 <li><a class="t" href="methodology.html">Methodology</a>
