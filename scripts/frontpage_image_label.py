@@ -6,7 +6,7 @@ census selection (honest_sub.frontpage). Batches are consecutive front-page
 posts of one sub, in month and day order, as the title labeler batches them:
 gemma's label for a borderline item moves with its batch-mates, so batching
 is part of the method. Front-page items go first. With --follow it keeps
-polling while the fetch runs. Resumable by id.
+polling while the census and the fetch run. Resumable by id.
 
 Output: data/out/frontpage/<sub>.img_labels.jsonl, {id, label, m, b}: b is
 the first id of the item's batch, so batches can be replayed.
@@ -21,20 +21,23 @@ from honest_sub.image_topic import MODEL, MODEL_TAG, label_batch
 from honest_sub.llm import LMStudio
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from frontpage_label import load_done
+from frontpage_label import census_complete, load_done
 
 
-def selection(cdir, sub, n, sample, since, until):
-    """(front page ids, sample ids), each in month, day, rank order."""
-    fp, sm = [], []
+def selection(cdir, sub, n, sample, since, until, cache=None):
+    """(front page ids, sample ids), each in month, day, rank order. `cache`
+    (month -> ids) keeps months already read, so a follower only reads the
+    months the census has finished since."""
+    cache = {} if cache is None else cache
     for f in sorted(cdir.glob("*.jsonl.zst")):
         k = f.name[:7]
-        if not since <= k <= until:
+        if k in cache or not since <= k <= until:
             continue
         posts = list(read_posts(f))
-        fp += [p["id"] for ps in top_of_days(posts, n).values() for p in ps]
-        sm += [p["id"] for p in month_sample(posts, sub, k, sample)]
-    return fp, sm
+        cache[k] = ([p["id"] for ps in top_of_days(posts, n).values() for p in ps],
+                    [p["id"] for p in month_sample(posts, sub, k, sample)])
+    return ([i for k in sorted(cache) for i in cache[k][0]],
+            [i for k in sorted(cache) for i in cache[k][1]])
 
 
 def fetched(idir):
@@ -64,7 +67,8 @@ def main():
     idir = pathlib.Path("data/images") / args.sub
     out = pathlib.Path("data/out/frontpage") / f"{args.sub}.img_labels.jsonl"
     done = load_done(out)
-    fp, sm = selection(cdir, args.sub, args.n, args.sample, args.since, args.until)
+    months = {}
+    fp, sm = selection(cdir, args.sub, args.n, args.sample, args.since, args.until, months)
     order = list(dict.fromkeys(fp + sm))
     lock, tls = threading.Lock(), threading.local()
     fails = defaultdict(int)
@@ -94,6 +98,9 @@ def main():
 
     t0, total = time.time(), 0
     while True:
+        if args.follow:  # months the census finished since the last pass
+            fp, sm = selection(cdir, args.sub, args.n, args.sample, args.since, args.until, months)
+            order = list(dict.fromkeys(fp + sm))
         st = fetched(idir)
         pending = [i for i in order if st.get(i) and i not in done and fails[i] < 3]
         if pending:
@@ -106,7 +113,7 @@ def main():
                   f"{len(pending) - len(head):,} queued, {sum(i in st for i in order):,}/{len(order):,} fetched",
                   flush=True)
             continue
-        if not args.follow or all(i in st for i in order):
+        if not args.follow or (census_complete(cdir) and all(i in st for i in order)):
             break
         time.sleep(60)
     print(f"frontpage_image_label r/{args.sub} done: {len(done):,} labeled", flush=True)

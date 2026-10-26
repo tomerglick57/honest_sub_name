@@ -1,5 +1,8 @@
-"""The r/me_irl deep dive: every series, from the census and the labels, in
-data/out/me_irl_deep.json for the page (scripts/me_irl_page.py).
+"""A sub's deep dive from its images: every series, from the census and the
+labels, in data/out/deep/<sub>.json for its page (scripts/<sub>_page.py).
+Built for r/me_irl and r/memes; CONFIG holds what differs between subs.
+
+Usage: python3 scripts/deep_series.py SUB
 
   * front page (each UTC day's top 10 by final score, removed posts included):
     image coverage, political share of the posts whose image was labeled
@@ -13,8 +16,10 @@ data/out/me_irl_deep.json for the page (scripts/me_irl_page.py).
     r/mildlyinteresting, with r/pics for scale
   * crowd co-activity (scripts/crowd_run.py) against r/aww
   * the moderators' own announcements (stickied or mod-distinguished posts)
-  * control: r/memes' front page on the same image labeler, and its title
-    labels on the same posts
+  * the sub's own title labels where they exist (the screening's, 2023 on),
+    on the same front-page posts
+  * control: another sub's front page on the same image labeler, and its
+    title labels on the same posts
 """
 import datetime as dt, json, pathlib, statistics, sys
 from collections import Counter, defaultdict
@@ -24,15 +29,19 @@ from honest_sub.frontpage import month_sample, top_of_days
 from honest_sub.harvest import read_posts
 from honest_sub.slant import fisher_exact_two_sided, wilson
 
-SUB = "me_irl"
-OUT = pathlib.Path("data/out/me_irl_deep.json")
 UTC = dt.timezone.utc
 MATURE = 3 * 86400
 REMOVED = ("moderator", "automod_filtered", "reddit", "anti_evil_ops", "content_takedown")
 YEAR = 365 * 86400
-# announcements quoted on the page (ids from the census's stickied / mod-distinguished posts)
-EVENTS = ["2maulm", "80ib9u", "gwdqsz", "mg42qd", "1ablalf", "1glgigy", "1i9epxz",
-          "1kb8cqu", "1p5uz88", "1qouihe", "1scqcco", "1wjy2an"]
+# events: announcements quoted on the page (ids of the census's stickied or
+# mod-distinguished posts); control: the sub compared on the same labeler;
+# crowd_since: the first half-year with enough posters to sample
+CONFIG = {
+    "me_irl": {"events": ["2maulm", "80ib9u", "gwdqsz", "mg42qd", "1ablalf", "1glgigy", "1i9epxz",
+                          "1kb8cqu", "1p5uz88", "1qouihe", "1scqcco", "1wjy2an"],
+               "control": "memes", "crowd_since": "2015H1"},
+    "memes": {"events": [], "control": "me_irl", "crowd_since": "2012H1"},
+}
 
 
 def jsonl(path, key="id"):
@@ -69,11 +78,19 @@ def front_series(sub, labels, fetch=None):
     return months
 
 
+def pairs(img, tit):
+    """Image label then title label, per post labeled both ways ("OL", "PO"...)."""
+    return Counter(f"{img[i]['label']}{tit[i]['label']}" for i in img if i in tit)
+
+
 def main():
-    cdir = pathlib.Path("data/census") / SUB
-    fetch = jsonl(pathlib.Path("data/images") / SUB / "_fetch.jsonl")
-    lab = jsonl(pathlib.Path("data/out/frontpage") / f"{SUB}.img_labels.jsonl")
-    stance = jsonl(pathlib.Path("data/out/frontpage") / f"{SUB}.img_stance.jsonl")
+    sub = sys.argv[1]
+    cfg, out = CONFIG[sub], pathlib.Path("data/out/deep") / f"{sub}.json"
+    wanted = cfg["events"]
+    cdir = pathlib.Path("data/census") / sub
+    fetch = jsonl(pathlib.Path("data/images") / sub / "_fetch.jsonl")
+    lab = jsonl(pathlib.Path("data/out/frontpage") / f"{sub}.img_labels.jsonl")
+    stance = jsonl(pathlib.Path("data/out/frontpage") / f"{sub}.img_stance.jsonl")
     files = sorted(cdir.glob("*.jsonl.zst"))
 
     # first post of every author, for tenure
@@ -93,7 +110,7 @@ def main():
             rc = p.get("removed_by_category")
             r["removed"] += rc in REMOVED
             r["deleted"] += rc == "deleted"
-            if p["id"] in EVENTS:
+            if p["id"] in wanted:
                 events[p["id"]] = p
         for d, ps in top_of_days(posts, 10).items():
             if dt.datetime(d.year, d.month, d.day, tzinfo=UTC).timestamp() + 86400 > cutoff:
@@ -121,7 +138,7 @@ def main():
                     r["fp_new_pol" if new else "fp_reg_pol"] += pol
                 fp_rows.append({"month": k, "day": d.isoformat(), "rank": rank, "score": p.get("score") or 0,
                                 "ratio": p.get("upvote_ratio"), "pol": pol, "label": l})
-        for p in month_sample(posts, SUB, k, 100):
+        for p in month_sample(posts, sub, k, 100):
             l = (lab.get(p["id"]) or {}).get("label")
             r["sm_posts"] += 1
             r["sm_img"] += bool((fetch.get(p["id"]) or {}).get("ok"))
@@ -131,9 +148,9 @@ def main():
                        "fp_share": round(r["fp_pol"] / r["fp_n"], 4) if r["fp_n"] and r["fp_n"] >= 0.5 * r["fp_img"] else None})
 
     ci = {s: {m: v["rate"] for m, v in jsonl(pathlib.Path("data/out/comment_index") / f"{s}.jsonl", "month").items()}
-          for s in (SUB, "mildlyinteresting", "pics")}
+          for s in (sub, "mildlyinteresting", "pics")}
     for m in months:
-        m["ci"], m["ci_base"], m["ci_pics"] = (ci[s].get(m["month"]) for s in (SUB, "mildlyinteresting", "pics"))
+        m["ci"], m["ci_base"], m["ci_pics"] = (ci[s].get(m["month"]) for s in (sub, "mildlyinteresting", "pics"))
 
     # years: pooled front page, votes, tenure, removal by label
     years = []
@@ -171,43 +188,46 @@ def main():
         if not ln.strip():
             continue
         c = json.loads(ln)
-        if c["sub"] in (SUB, "aww") and c["bucket"] >= "2015H1":
+        if c["sub"] in (sub, "aww") and c["bucket"] >= cfg["crowd_since"]:
             crowd[c["sub"]][c["bucket"]][0] += bool(c["political"])
             crowd[c["sub"]][c["bucket"]][1] += 1
-            if c["sub"] == SUB:
+            if c["sub"] == sub:
                 hits[c["bucket"][:4]].update(c.get("hit") or [])
     crowd_out = {}
-    for b in sorted(crowd[SUB]):
-        k1, n1 = crowd[SUB][b]
+    for b in sorted(crowd[sub]):
+        k1, n1 = crowd[sub][b]
         k2, n2 = crowd["aww"].get(b, [0, 0])
         crowd_out[b] = {"me": k1 / n1 if n1 else None, "n": n1, "aww": k2 / n2 if n2 else None, "n_aww": n2,
                         "p": fisher_exact_two_sided(k1, n1 - k1, k2, n2 - k2) if n1 and n2 else None}
 
     ev = []
-    for i in EVENTS:
+    for i in wanted:
         p = events.get(i)
         if p:
             ev.append({"id": i, "date": dt.datetime.fromtimestamp(p["created_utc"], UTC).date().isoformat(),
                        "title": p["title"], "author": p["author"], "score": p.get("score"),
                        "ratio": p.get("upvote_ratio"), "comments": p.get("num_comments")})
 
-    control = {}
-    mlab = jsonl(pathlib.Path("data/out/frontpage") / "memes.img_labels.jsonl")
-    if mlab:
-        tlab = jsonl(pathlib.Path("data/out/frontpage") / "memes.labels.jsonl")
-        both = [(mlab[i]["label"], tlab[i]["label"]) for i in mlab if i in tlab]
-        control = {"memes": front_series("memes", mlab, jsonl(pathlib.Path("data/images/memes/_fetch.jsonl"))),
-                   "memes_titles": front_series("memes", tlab),
-                   "memes_pairs": Counter(f"{a}{b}" for a, b in both)}
+    fdir = pathlib.Path("data/out/frontpage")
+    tlab = jsonl(fdir / f"{sub}.labels.jsonl")
+    titles = {"months": front_series(sub, tlab), "pairs": pairs(lab, tlab)} if tlab else {}
+    control, ctrl = {}, cfg["control"]
+    clab = jsonl(fdir / f"{ctrl}.img_labels.jsonl")
+    if clab:
+        ctlab = jsonl(fdir / f"{ctrl}.labels.jsonl")
+        control = {"sub": ctrl,
+                   "months": front_series(ctrl, clab, jsonl(pathlib.Path("data/images") / ctrl / "_fetch.jsonl")),
+                   "titles": front_series(ctrl, ctlab) if ctlab else [], "pairs": pairs(clab, ctlab)}
 
     cov = Counter()
     for i, fr in fetch.items():
         cov["ok" if fr["ok"] else fr["reason"].split(":")[0]] += 1
-    OUT.write_text(json.dumps({"sub": SUB, "generated": dt.datetime.now(UTC).isoformat(timespec="minutes"),
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"sub": sub, "generated": dt.datetime.now(UTC).isoformat(timespec="minutes"),
                                "months": months, "years": years, "crowd": crowd_out,
                                "crowd_hits": {y: c.most_common(5) for y, c in hits.items()},
-                               "events": ev, "control": control, "fetch": dict(cov)}, default=list))
-    print(f"wrote {OUT}")
+                               "events": ev, "titles": titles, "control": control, "fetch": dict(cov)}, default=list))
+    print(f"wrote {out}")
     for y in years:
         f = lambda v: f"{v:6.1%}" if v is not None else "   -  "
         print(f"{y['year']} posts {y['posts']:>7,} removed {f(y['removed'] / y['posts'])} | fp img "

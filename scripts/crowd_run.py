@@ -27,11 +27,12 @@ BOTS = {"AutoModerator", "PicsMod", "[deleted]"}
 
 
 def corpora(sub):
-    """The stratified harvests where they exist (r/pics, r/aww: the samples
-    already drawn stay the same), else every census month."""
-    found = [p for d in ("data/raw_hist", "data/raw", "data/raw_deep")
-             if (p := pathlib.Path(d) / f"{sub}.posts.jsonl.zst").exists()]
-    return found or sorted((pathlib.Path("data/census") / sub).glob("*.jsonl.zst"))
+    """r/pics and r/aww draw from the stratified harvests, so the samples
+    already drawn stay the same; every other sub from every census month."""
+    if sub in SUBS:
+        return [p for d in ("data/raw_hist", "data/raw", "data/raw_deep")
+                if (p := pathlib.Path(d) / f"{sub}.posts.jsonl.zst").exists()]
+    return sorted((pathlib.Path("data/census") / sub).glob("*.jsonl.zst"))
 
 
 def buckets(sub):

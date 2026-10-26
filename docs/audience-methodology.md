@@ -1106,7 +1106,7 @@ three subs above that moves shares by up to 1.7 pp and changes no reading.
 
 r/me_irl was not screened: nearly every post is titled "me_irl" (or "me irl",
 "me🥲irl"), so the title labeler sees nothing there. The deep dive reads the
-images. Page: `docs/me_irl.html` (`scripts/me_irl_deep.py`,
+images. Page: `docs/me_irl.html` (`scripts/deep_series.py me_irl`,
 `scripts/me_irl_page.py`).
 
 **Census.** Every post from 2012-10 to 2026-10, 3,220,352, all 168 months

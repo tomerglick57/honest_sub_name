@@ -244,7 +244,7 @@ all of it:
 |---|---|---|
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
-| `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/me_irl_deep.json` (`scripts/me_irl_deep.py`) |
+| `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -312,7 +312,7 @@ python3 scripts/frontpage_image_label.py me_irl --sample 100 --batch 4
 python3 scripts/image_label_check.py validate me_irl                  # also: pilot, repeat, sheet
 python3 scripts/comment_index.py me_irl mildlyinteresting
 python3 scripts/crowd_run.py --subs me_irl aww --per-bucket 400 --since 2015H1
-python3 scripts/me_irl_deep.py && python3 scripts/me_irl_page.py
+python3 scripts/deep_series.py me_irl && python3 scripts/me_irl_page.py
 ```
 
 All of them resume where they stopped.
