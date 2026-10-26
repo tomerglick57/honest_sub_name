@@ -911,9 +911,11 @@ r/NonPoliticalTwitter, whose rules ban politics, is a negative control.
 | *reaction:* KidsAreFuckingStupid | 2 | 0.5% | 0.7% | 1.9% (2026-03) | 7:2 |
 
 Reading: r/videos changes the first batch's conclusion that no
-general-audience sub moved with r/pics. It ran at 6–15% a month through
-mid-2025, reached 34% in 2025-09 and has been 72–88% political every month
-since 2025-10, above r/pics' own peak; a 20-title sample from 2026-03 reads as
+general-audience sub moved with r/pics. It ran at 6–15% in a typical month
+(4–23% overall, the peak in February 2025) through August 2025, reached 34% in
+2025-09 and has been 57–88% political every month since 2025-10 (72–88% in all
+but December 2025), mostly above r/pics' own peak; the mechanism is a
+moderator decision, below (2026-10-22). A 20-title sample from 2026-03 reads as
 political news clips (Epstein files, Iran, Trump, the SAVE Act). The other
 new general-audience subs stay low, apart from r/HistoryMemes at a steady
 16–17% (its subject is history, often political) and r/todayilearned at a
@@ -925,6 +927,55 @@ r/greentext is the first to lean right, narrowly (59:63), and
 r/BrandNewSentence is the closest to even so far (197:125). r/greentext is
 counted as general audience: its format is storytelling, not commentary on
 people and events.
+
+### r/videos: the rule change behind the jump (found 2026-10-22)
+
+The batch 2–3 reading reports r/videos' front page turning political but gives
+no mechanism. The census has one, without any labels: r/videos records its
+removal reasons as post flairs, and its moderators announce rules in stickied
+posts (`link_flair_text`, `stickied`, `distinguished`).
+
+* **Removals under the no-politics rule stopped.** Removals flaired for it
+  ("R2: Political", "R2: No Politics", "R1: Political" and four combined
+  variants) ran at 98–560 a month from 2023-01 to 2025-09, about 9 a day
+  (2–19) from 1 to 17 September 2025. After the announcement on the 18th they
+  fell to about 3 a day (0–9) for the rest of September, 16 in all of October,
+  and none from November 2025 to the end of the census (2026-09-22).
+  Removal of all submissions fell from 42–49% a month (February–September 2025)
+  to 28–39%.
+* **The announcement.** 18 September 2025, stickied, u/ianjm, "Rethinking our
+  approach to R2: No Politics" (284 comments, 47% upvoted): a trial of "about
+  4 to 6 weeks" that pauses R2 removals of politicians in non-political
+  contexts, of social-justice topics and of policy content, and allows
+  "politics of the day" (Trump tariffs, the Epstein files, Ukraine, Gaza),
+  aiming "at no more than ~10–20% of the top 50 posts". No later stickied or
+  moderator post in the census reinstates the rule.
+* **What the rule had been.** 13 July 2024, the evening of the Butler shooting:
+  "REMINDER: r/videos is a politics-free and gore-free zone" (41% upvoted).
+  13 January 2025: "r/videos is and always has been a politics-free and
+  politician-free zone", with an exception for Elon Musk's non-political
+  ventures.
+* **Front page** (the screening's title labels, gemma): 4–23% a month through
+  August 2025 (median 8%), 34% in September, then 57–88% every month from
+  October 2025, 1,373:95 left to right. The trial's 10–20% was exceeded from its
+  first full month.
+* **The audience noticed.** 3 November 2025, a user post (595 points, 90%
+  upvoted, 215 comments): "The sub is now almost ENTIRELY political videos --
+  which, incidentally, is exactly the scenario the prior policy aimed to
+  prevent."
+
+Reading: on r/videos the change sits at the moderation gate, not in the
+audience: the voters lifted political videos to the top as soon as they stopped
+being removed. On r/pics the 2024 change came with new, politically active
+posters. Removal-reason flairs and moderator stickies date
+such decisions without labeling anything, and are worth reading on every
+screened sub. (r/me_irl below is the same kind of case, from its moderators'
+announcements.)
+
+Correction (2026-10-26): the batch 2–3 reading said r/videos ran at 6–15% a
+month through mid-2025 and 72–88% every month since 2025-10. 6–15% is the 10th
+to 90th percentile of its months, the range is 4–23%, and December 2025 was
+57%. Corrected in place.
 
 ### Labeler for the next subs (2026-10-23): jev-1.14, Clef-Flash, gemma alone
 
@@ -1167,6 +1218,5 @@ to 14% in January and 27% in February. 2026-09-18: a second moderator, "This
 subreddit is not the place for 'Trump bad'", 27% upvoted; the front page had
 already eased to 11–15% from July. User flairs such as "☭" and "staunch
 marxist" exist from at least 2016, as the 2025 announcement says; the front
-page was not political then. Same family as r/videos (front page political
-after its moderators relaxed rule R2 in September 2025): a gate decision, not
-an audience shift.
+page was not political then. Same kind of case as r/videos (2026-10-22 entry): a
+gate decision, not an audience shift.
