@@ -1050,3 +1050,123 @@ unavailable: it needs ~23 hours of the local GPU for the same load and
 resolved fewer subs. Optionally, relabeling the 31 hybrid subs with gemma
 alone (~10 hours) would put the whole screening table on one labeler; on the
 three subs above that moves shares by up to 1.7 pp and changes no reading.
+
+### r/me_irl in depth (2026-10-25 to 10-26): images instead of titles
+
+r/me_irl was not screened: nearly every post is titled "me_irl" (or "me irl",
+"me🥲irl"), so the title labeler sees nothing there. The deep dive reads the
+images. Page: `docs/me_irl.html` (`scripts/me_irl_deep.py`,
+`scripts/me_irl_page.py`).
+
+**Census.** Every post from 2012-10 to 2026-10, 3,220,352, all 168 months
+within 0.1% of the archive's own counts (`census.py me_irl`).
+
+**Images.** The archive keeps links, not media. `scripts/image_fetch.py`
+(`honest_sub/images.py`) fetched the image of each UTC day's top 10 and of 100
+random posts a month (64,149 posts): the post's link when it is an image
+(imgur ids asked for as `i.imgur.com/<id>h.jpg`, a <=1024 px still that also
+exists for gifs and imgur pages), else Reddit's preview from the full archived
+post (the only image for videos, a still frame, and for galleries and
+crossposts). 51,042 of the 64,149 have an image (8,104 answer 404, 1,772 imgur-removed, 1,674 with no image link or preview, 655 blanked, 511 hosts that no longer answer); a retry of the transient failures recovered 3 of 963. Author-deleted posts have their link blanked in the
+archive, deleted i.redd.it images answer 404 and imgur answers removed images
+with a redirect to removed.png; none of these can be recovered. Front-page
+coverage by year is 80–93% from 2015 (70% in 2012, 79% in 2013), and shares are of the labeled images.
+
+**Labeler** (`honest_sub/image_topic.py`, `scripts/frontpage_image_label.py`).
+The title rubric (O / P / L / R) read off the image, plus one rule a picture
+needs: a politician's face used as a reaction template for a joke about
+something else is O. Model: `google/gemma-4-26b-a4b-qat` on the LAN host, the
+model loaded there at the time (the user's choice; the 31b of the title labels
+was not loaded), reasoning off, temperature 0, 2 concurrent. Gemma 4 takes
+~260 prompt tokens an image. Image shares are compared only with image shares.
+
+| check | result |
+|---|---|
+| pilot, 240 front-page images, 60 per era, vs the same model reasoning on each image alone | batch 1: 97.1% political-vs-not (κ 0.71); **batch 4: 97.9% (κ 0.83)**, 5.1 images/s; batch 8: 97.5% (κ 0.77); batch 16: 96.2% (κ 0.62) |
+| against the reasoning reference, 400 images stratified by era and production label (25 a cell) | political-vs-not 89.5% (κ 0.75); 93.0% (κ 0.83) in 2024–26. Of 300 production-political, the reference called 39 not political (83–91% agreement by era); of 100 production-O, 3 political |
+| the same, on the pilot's random 240 (the population, not the strata) | political share 6.2% production vs 6.7% reference; by era 5.0/5.0, 6.7/5.0, 10.0/13.3, 3.3/3.3 |
+| 60 production batches replayed as batched | 240/240 identical |
+| by eye, 48 images labeled political (12 random 2026 R; 36 from 2024–26, 12 per label, blind) | 46 political; 2 were templates (Biden in a classroom, Kim Jong Un) |
+| by eye, 36 random 2026 front-page images labeled O (blind) | 0 political |
+| by eye, side of the 24 labeled R | **0 took the right's side**; 21 took the left's (most by mocking the right), 3 no US side |
+
+The side was wrong in one direction. The first pass names the side *pictured*:
+a MAGA soyjak, a Trump quote held up as absurd, a Trump–Vance sign reposted
+during the Iran war, "slide to the left". Memes show the other side in order to
+mock it, which titles rarely do. `scripts/image_stance.py` therefore asks
+only the side, of the images the first pass called political, with that stated
+in the prompt ("judge the point the meme makes, not who appears in it"; ICE
+and "woke" named as targets). Tested on the 46 audited
+images that are political by eye: one image a request, reasoning off, 33/46
+agree with the audit (3 false R; most misses on the P/L line, where the audit
+itself is a judgement); reasoning on 29/46 (7 L read as R); four a request
+23/46 (12 L read as R); the first pass 15/46. Production: one image a
+request, reasoning off, all 2,381 political images (12 min). The political share is the first
+pass's; L/R/P on the page are the stance pass's.
+
+**Control on the same instrument.** r/memes' front page 2023-01 to 2026-08
+(census from the screening), images fetched and labeled the same way
+(12,303 of 13,570 front-page images, 90.7%). On the same 12,303 posts the images call 5.6% political and the screening's
+title labels 2.2% (political-vs-not agreement 93.6%; 601 image-only, 189
+title-only, 86 both): on a meme sub the title misses most of the politics, and
+the image misses some that the title carries. r/memes' image share ran 1–9% a
+month in 2023–25, rose to 13.9% and 12.7% in February and March 2026, and was
+4.7–8.8% from April to August; r/me_irl's rose to 26–27% in the same months and
+stayed at 21–24% through June.
+
+**Results** (front page, labeled images):
+
+| year | front page political | L : R (stance pass) | no US side | #1 slot political | comments naming US politics (r/mildlyinteresting) |
+|---|---|---|---|---|---|
+| 2015 | 2.9% | 44 : 12 | 41 | 2% | 0.15% (0.16%) |
+| 2016 | 6.2% | 92 : 11 | 92 | 4% | 0.28% (0.46%) |
+| 2017 | 4.5% | 74 : 6 | 56 | 4% | 0.12% (0.42%) |
+| 2018 | 3.7% | 47 : 10 | 61 | 2% | 0.05% (0.29%) |
+| 2019 | 5.7% | 94 : 11 | 77 | 9% | 0.13% (0.26%) |
+| 2020 | 7.6% | 139 : 16 | 84 | 11% | 0.37% (0.38%) |
+| 2021 | 4.0% | 81 : 6 | 36 | 5% | 0.17% (0.30%) |
+| 2022 | 2.1% | 28 : 5 | 34 | 2% | 0.13% (0.43%) |
+| 2023 | 3.5% | 41 : 7 | 35 | 5% | 0.19% (0.42%) |
+| 2024 | 2.6% | 44 : 5 | 29 | 6% | 0.23% (0.54%) |
+| 2025 | 4.5% | 86 : 11 | 47 | 7% | 0.42% (0.59%) |
+| 2026 (to 10-22) | 19.3% | 376 : 37 | 97 | 39% | 2.46% (0.44%) |
+
+By month: 2–7% through December 2025, 14% in January 2026, 21–28% from
+February to June, 11–15% from July to October. Random submissions ran 7.9%
+political in 2026 (3.0% in 2025): the front page carried ~2.5x the share
+posted. Political front-page posts' median score was 2.0x others' in 2026
+(1.7x in 2025, ~1x before 2024). Newcomers' front-page posts (first r/me_irl
+post under a year before) were 21.5% political in 2026, regulars' 13.4%
+(3.3% and 4.6% in 2024–25).
+
+Comment index (`comment_index.py me_irl mildlyinteresting`, the 21-term
+vocabulary): r/me_irl's comments named US politics *less* often than
+r/mildlyinteresting's in most years (0.21% vs 0.41% of comments, 2016–2025),
+then 3.0% in February–June 2026 (baseline 0.45%; r/pics 5.2%). Verification:
+8 months recounted day by day, 8/8 exact. The 4,334 matching comments of
+February 2026, downloaded, equal the aggregate count exactly; they sit in 208
+threads, 49% of them in the top 10 and 85% in the top 50.
+
+Crowd co-activity (M7, 400 posters per half-year against r/aww, from 2015):
+no excess before 2024; +3 to +4.5 points in 2024H1–2025H1 (p 0.005–0.03);
++2.3 (p 0.07) and +0.8 in 2026. Unlike r/pics, where the 2024 change arrived
+with posters active in political subs, the 2026 change on r/me_irl did not
+come with a new crowd.
+
+**Mechanism: the moderators' own announcements** (stickied or mod-distinguished
+posts in the census; full text from the archive). 2014-11: the sub is for
+"selfies of the soul". 2018-02 and 2021-03: upsetting news stories are not
+appropriate. 2024-01-26: posting limited to approved users ("60-90% bots by
+volume"). 2024-11-07: "you can't say anything nice about Trump here". 2025-04-30:
+'"Politics" are not against the rules … this has always been a leftist
+subreddit', the day the first political post flair appears ("automated luxury
+gay space communism"; "antifa® approved", "Be Gay Do Crime", "I don't dream of
+labor" follow from October). 2026-01-27: the same post re-pinned, with bans for
+blaming victims of the ICE shootings; the front page went from 4% in December
+to 14% in January and 27% in February. 2026-09-18: a second moderator, "This
+subreddit is not the place for 'Trump bad'", 27% upvoted; the front page had
+already eased to 11–15% from July. User flairs such as "☭" and "staunch
+marxist" exist from at least 2016, as the 2025 announcement says; the front
+page was not political then. Same family as r/videos (front page political
+after its moderators relaxed rule R2 in September 2025): a gate decision, not
+an audience shift.

@@ -1,4 +1,4 @@
-"""Build the whole site under docs/: index, the two report pages, methodology.
+"""Build the whole site under docs/: index, the three report pages, methodology.
 
     python3 scripts/build_site.py            # everything
     python3 scripts/build_site.py --index    # just the index
@@ -63,12 +63,14 @@ def build_index():
 <ul class="pages">
 <li><a class="t" href="pics_monitor.html">The r/pics Contact Sheet</a>
 <p>A monitor of the political share of r/pics’ front page since 2008: who posts it, who votes it up, what the moderators remove, what the comments say{compare}.</p></li>
+<li><a class="t" href="me_irl.html">r/me_irl, in depth</a>
+<p>A meme sub whose titles all read “me_irl”, measured from its images: a decade of self-deprecating memes, then the moderators’ own announcements and what reached the front page after them.</p></li>
 <li><a class="t" href="honest_audit.html">The Honest Subreddit Audit</a>
 <p>Every subreddit run through the funnel, with an honest name and description for each, and deep dives where the gap between the name and the content is largest.</p></li>
 <li><a class="t" href="methodology.html">Methodology</a>
 <p>How every number was measured: the pre-registered metric definitions, the validation gates, the model checks, and the execution log with its failures.</p></li>
 </ul>
-<p class="foot">{f'Figures updated {upd}. ' if upd else ''}Data from the <a href="https://github.com/ArthurHeitmann/arctic_shift">Arctic Shift</a> archive of Reddit. Titles labeled by open models on a home network and by TypeSafe Jev; every label and gate is described on the methodology page. Source and data pipeline: <a href="{REPO}">GitHub</a>.</p>
+<p class="foot">{f'Figures updated {upd}. ' if upd else ''}Data from the <a href="https://github.com/ArthurHeitmann/arctic_shift">Arctic Shift</a> archive of Reddit. Titles (and, for r/me_irl, images) labeled by open models on a home network and by TypeSafe Jev; every label and gate is described on the methodology page. Source and data pipeline: <a href="{REPO}">GitHub</a>.</p>
 </div>"""
     out = publish(content, "index")
     print(f"wrote {out}")
@@ -81,7 +83,8 @@ def main():
     build_index()
     if a.index:
         return
-    for s in ("scripts/pics_monitor.py", "scripts/build_report.py", "scripts/build_methodology.py"):
+    for s in ("scripts/pics_monitor.py", "scripts/me_irl_page.py", "scripts/build_report.py",
+              "scripts/build_methodology.py"):
         r = subprocess.run([sys.executable, s], cwd=ROOT, capture_output=True, text=True)
         print(("ok  " if r.returncode == 0 else "FAIL") + f" {s}: {(r.stdout or r.stderr).strip().splitlines()[-1][:110]}")
 

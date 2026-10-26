@@ -7,6 +7,22 @@ from honest_sub.slant import wilson
 
 from collections import Counter
 rows = [json.loads(l) for l in open("data/out/crowd_coactivity.jsonl") if l.strip()]
+rows = [r for r in rows if r["sub"] in ("pics", "aww")]  # r/me_irl's rows are read by me_irl_deep.py
+# r/aww is the r/pics baseline here (the r/pics monitor and the audit page). Its
+# 2015-22 buckets were later extended from 80 to 400 authors for r/me_irl
+# (scripts/me_irl_deep.py reads those directly); the rows are in seeded-shuffle
+# order, so capping r/aww at r/pics' sample size per bucket keeps the very
+# authors those pages were built on.
+cap = Counter((r["sub"], r["bucket"]) for r in rows if r["sub"] == "pics")
+seen = Counter()
+kept = []
+for r in rows:
+    k = (r["sub"], r["bucket"])
+    seen[k] += 1
+    if r["sub"] == "aww" and cap.get(("pics", r["bucket"])) and seen[k] > cap[("pics", r["bucket"])]:
+        continue
+    kept.append(r)
+rows = kept
 by = defaultdict(lambda: [0, 0])
 hits = defaultdict(Counter)  # triggering subs, stored only by the 400-author runs
 for r in rows:

@@ -27,10 +27,11 @@ BOTS = {"AutoModerator", "PicsMod", "[deleted]"}
 
 
 def corpora(sub):
-    for d in ("data/raw_hist", "data/raw", "data/raw_deep"):
-        p = pathlib.Path(d) / f"{sub}.posts.jsonl.zst"
-        if p.exists():
-            yield p
+    """The stratified harvests where they exist (r/pics, r/aww: the samples
+    already drawn stay the same), else every census month."""
+    found = [p for d in ("data/raw_hist", "data/raw", "data/raw_deep")
+             if (p := pathlib.Path(d) / f"{sub}.posts.jsonl.zst").exists()]
+    return found or sorted((pathlib.Path("data/census") / sub).glob("*.jsonl.zst"))
 
 
 def buckets(sub):
@@ -54,6 +55,7 @@ def main():
                     help="authors per half-year; the shuffle is seeded, so a larger "
                          "run extends the earlier sample rather than redrawing it")
     ap.add_argument("--since", default="2008H1", help="first bucket, e.g. 2023H1")
+    ap.add_argument("--subs", nargs="+", default=SUBS, help="subs to sample, the baseline last")
     args = ap.parse_args()
     api = ArcticShift(min_interval=0.42)
     done = set()
@@ -63,7 +65,7 @@ def main():
                 r = json.loads(ln)
                 done.add((r["sub"], r["bucket"], r["author"]))
     with open(OUT, "a") as fh:
-        for sub in SUBS:
+        for sub in args.subs:
             by = buckets(sub)
             todo_total = 0
             for (y, h) in sorted(by):

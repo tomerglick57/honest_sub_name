@@ -117,6 +117,16 @@ serves it at Jev's endpoint, so `honest_sub/typesafe.py` works unchanged
 on 32 titles at a time (~12 titles/s). `scripts/labeler_check.py` compares
 it, jev-1.14 and gemma alone sub by sub against the published screening.
 
+**Images, for subs whose titles say nothing (2026-10).** r/me_irl titles
+nearly every post "me_irl", so its front page is labeled from the image.
+`honest_sub/images.py` fetches each post's image once into `data/images/<sub>/`
+(the link itself, else Reddit's preview from the full archived post: the only
+image for videos, galleries and crossposts), and `honest_sub/image_topic.py`
+labels it O/P/L/R with the title rubric on the LAN host's vision model,
+`google/gemma-4-26b-a4b-qat` (the model loaded there at the time; the user's
+choice), four images a request. The archive keeps no media: deleted images are
+gone, so coverage is reported beside every share.
+
 ## Severity is measured, not asked
 
 Asking the model to rate `gap_severity` did not survive contact with the data.
@@ -234,6 +244,7 @@ all of it:
 |---|---|---|
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
+| `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/me_irl_deep.json` (`scripts/me_irl_deep.py`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -290,6 +301,18 @@ python3 scripts/census.py pics                          # every post, month by m
 python3 scripts/frontpage_label.py pics --sample 100    # daily top 10 + 100 random submissions a month
 SUBS="videos funny" scripts/screen_subs.sh              # other subs from 2023-01: census, hybrid labels, data/out/screen/
 python3 scripts/build_site.py                           # every page under docs/
+```
+
+The r/me_irl deep dive, from images instead of titles:
+
+```bash
+python3 scripts/census.py me_irl                                      # 2012-10 on
+python3 scripts/image_fetch.py me_irl --sample 100                    # images -> data/images/me_irl/
+python3 scripts/frontpage_image_label.py me_irl --sample 100 --batch 4
+python3 scripts/image_label_check.py validate me_irl                  # also: pilot, repeat, sheet
+python3 scripts/comment_index.py me_irl mildlyinteresting
+python3 scripts/crowd_run.py --subs me_irl aww --per-bucket 400 --since 2015H1
+python3 scripts/me_irl_deep.py && python3 scripts/me_irl_page.py
 ```
 
 All of them resume where they stopped.
