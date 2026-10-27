@@ -125,7 +125,13 @@ image for videos, galleries and crossposts), and `honest_sub/image_topic.py`
 labels it O/P/L/R with the title rubric on the LAN host's vision model,
 `google/gemma-4-26b-a4b-qat` (the model loaded there at the time; the user's
 choice), four images a request. The archive keeps no media: deleted images are
-gone, so coverage is reported beside every share.
+gone, so coverage is reported beside every share. r/memes is labeled the same
+way although its titles say something: on a meme sub the picture carries most
+of the politics (on its 2023–26 front page, images call 2.5x as many posts
+political as titles do). Where politics is rare the labeler's errors weigh more:
+checked by eye on r/memes, 50–80% of its political calls hold depending on the
+era, so that page reports the share corrected by the audit
+(`data/out/image_check/memes.audit.json`) beside the labeled one.
 
 ## Severity is measured, not asked
 
@@ -245,6 +251,7 @@ all of it:
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
+| `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -303,7 +310,8 @@ SUBS="videos funny" scripts/screen_subs.sh              # other subs from 2023-0
 python3 scripts/build_site.py                           # every page under docs/
 ```
 
-The r/me_irl deep dive, from images instead of titles:
+The r/me_irl and r/memes deep dives, from images instead of titles (r/memes
+the same way, `--since 2012H1` for its crowd; each is the other's control):
 
 ```bash
 python3 scripts/census.py me_irl                                      # 2012-10 on

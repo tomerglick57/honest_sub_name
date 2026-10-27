@@ -72,7 +72,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="me_irl.html" aria-current="page">r/me_irl</a><a href="honest_audit.html">Audit</a><a href="methodology.html">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="me_irl.html" aria-current="page">r/me_irl</a><a href="memes.html">r/memes</a><a href="honest_audit.html">Audit</a><a href="methodology.html">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
 <div class="wrap">
 <h1>r/me_irl, in depth</h1>
 <p class="lede">Nearly every r/me_irl post is titled “me_irl”, so this page reads the pictures instead. For a decade its front page was self-deprecating memes, 2–8% political in any year. In 2026 that changed: from February to June 25% of it was political, and the posts that took a US side took the left’s 9 times in 10, after the moderators announced that politics were welcome.</p>
@@ -145,7 +145,7 @@ document.querySelectorAll('.chart[data-key]').forEach(box => {
     const h = document.createElement('div'); h.textContent = d.months[i]; tip.append(h);
     d.series.forEach(s => {
       const row = document.createElement('div'), k = document.createElement('i'), b = document.createElement('b');
-      k.style.background = `var(${s.color})`;
+      k.style.background = s.dash ? `repeating-linear-gradient(90deg,var(${s.color}) 0 5px,transparent 5px 8px)` : `var(${s.color})`;
       const v = s.values[i];
       b.textContent = v == null ? '–' : (100 * v).toFixed(d.digits) + '%';
       row.append(k, b, document.createTextNode(' ' + s.name)); tip.append(row);

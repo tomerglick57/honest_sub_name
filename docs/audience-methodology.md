@@ -1220,3 +1220,147 @@ already eased to 11–15% from July. User flairs such as "☭" and "staunch
 marxist" exist from at least 2016, as the 2025 announcement says; the front
 page was not political then. Same kind of case as r/videos (2026-10-22 entry): a
 gate decision, not an audience shift.
+
+### r/memes in depth (2026-10-26 to 10-27): images, with the titles and r/me_irl as checks
+
+r/memes has had a no-politics rule since at least 2015, and its titles say
+something, unlike r/me_irl's. The deep dive reads the images like r/me_irl's,
+with two checks: the screening's title labels on the same posts (2023 on) and
+r/me_irl, labeled by the same image model. Page: `docs/memes.html`
+(`scripts/deep_series.py memes`, `scripts/memes_page.py`).
+
+**Census.** Every post from 2008-07 to 2026-10, 11,857,158 in 198 months, each
+within 0.2% of the archive's own count (the current month excepted). The first
+run hit "Internal server error" from the archive for ~9 minutes in a row, which
+outlasted all three of `census.py`'s passes: 32 months were missing, most of
+2019–22 (r/memes' largest years, 6.6M posts) and 2026-09/10. A rerun the next
+morning, with the archive answering again, fetched them (312 min); the fetcher
+and labeler followed it month by month. The crowd buckets that had been drawn
+from the partial census (2019H1–2022H2, 2026H2; 3,600 rows) were deleted and
+redrawn, and the 3,814 author lookups that failed during the outage were
+retried by the same rerun (`crowd_run.py` keeps no row for a failed author).
+Pilot, validation and repeat checks were rerun on the full history.
+
+**Images.** As for r/me_irl: each UTC day's top 10 and 100 random posts a
+month, 71,585 posts; 52,348 have an image (8,241 answer 404, 3,636 link to
+something that is not an image, 2,750 imgur-removed, 2,494 with no or a
+blanked link, the rest dead hosts). Front-page coverage is 62–92% a year from
+2013 (43% in 2012), so the page starts in 2013.
+
+**Labeler.** The r/me_irl labeler unchanged (`gemma-4-26b-a4b-qat`, four
+images a request, the O/P/L/R rubric plus the template rule), so the two subs
+compare directly.
+
+| check | result |
+|---|---|
+| pilot, 240 front-page images, 60 per era, vs the same model reasoning on each image alone | batch 1: 98.3% political-vs-not (κ 0.86); **batch 4: 97.5% (κ 0.79)**, 5.2 images/s; batch 8: 95.8%; batch 16: 96.2% |
+| the same, political share | production 5.4%, reference 7.1% |
+| against the reasoning reference, 400 images stratified by era and production label | political-vs-not 85.8% (κ 0.68), 83–88% by era. Of 300 production-political, the reference called 54 not political, 30 of them among the 100 production-P; of 100 production-O, 3 political |
+| 60 production batches replayed as batched | 240/240 identical |
+| **by eye, blind, 264 random front-page images**: per era 40 labeled political and 48 labeled O, drawn in two seeded rounds | political calls held: **31/40 in 2013–18, 20/40 in 2019–22, 32/40 in 2023–26**; O calls political: 0/48, 1/48, 1/48 |
+| by eye, blind, 48 political images, 24 per stance-pass side | stance L: 3 L, 2 R, 16 P, 3 O. Stance R: 3 R, 2 L, 9 P, 10 O |
+
+The reasoning reference and the eye disagree about direction: on the pilot's
+random sample the reference called more images political than production did
+(7.1% vs 5.4%); by eye, production calls too many. The audit is the ground
+truth used on the page. Calls were kept consistent across rounds
+and recorded in `data/out/image_check/memes.audit.json` with the rule set:
+a politician or political scene used as a template for a joke about something
+else is O (the Zelensky–Trump Oval Office photo as "me telling my wife
+astrology isn't real"); jokes about US hospital bills, gun policy, nuclear
+energy policy, wars and billionaires are P unless they take a US party side.
+Most wrong political calls (23 of 37) were P: Elon Musk's Area 51 tweet, a
+Canada Day meme, a parole story, "Government: work from home". The model also
+read a "Joe Mama" joke and the Amber Heard trial as right-leaning.
+
+On r/memes the labeler's error matters more than on r/me_irl: the true share
+is ~5%, so a 50% precision halves it and a 1–2% miss rate on the 95% labeled O
+adds as much again. Corrected share = labeled share × precision + (1 −
+labeled share) × miss rate, with the miss rate pooled over eras (2/144) and
+95% Wilson intervals on both:
+
+| era | labeled political | corrected | range |
+|---|---|---|---|
+| 2013–18 | 8.1% | 7.6% | 5.4–11.7% |
+| 2019–22 | 5.2% | 3.9% | 2.2–8.0% |
+| 2023–26 | 5.6% | 5.8% | 4.0–9.7% |
+
+Unlike on r/me_irl, the shares are not floors. The monthly chart shows the
+labeled share; the page states the correction beside it.
+
+**Sides are not reported.** The stance pass (`image_stance.py`, 3,410
+political images) does not hold on r/memes (table above), and little of the
+sub's politics takes a US side: in the random audit, 14 of 31 political images
+from 2013–18 did (7 L, 7 R), 1 of 21 in 2019–22, 6 of 33 in 2023–26 (all L).
+The rest are wars, US hospital bills, guns, billionaires and China.
+
+**Titles as a check** (the screening's labels, 2023 on, on the same 12,303
+front-page posts): images 5.6% political, titles 2.2%, agreement on
+political-vs-not 93.6%; 601 image-only, 189 title-only, 86 both. With the
+audit's 80% precision for 2023–26, the images still find about twice what the
+titles do.
+
+**Results** (front page, labeled images):
+
+| year | front page political | random submissions | #1 slot political | median score, political / other | comments naming US politics (r/mildlyinteresting) |
+|---|---|---|---|---|---|
+| 2013 | 7.1% | 4.1% | 12% | 1.02 | 0.47% (0.14%) |
+| 2014 | 5.9% | 5.3% | 6% | 0.94 | 0.37% (0.13%) |
+| 2015 | 9.3% | 9.7% | 11% | 0.82 | 1.09% (0.16%) |
+| 2016 | 13.8% | 14.9% | 13% | 0.90 | 3.16% (0.46%) |
+| 2017 | 8.2% | 10.1% | 8% | 0.74 | 1.49% (0.42%) |
+| 2018 | 5.9% | 7.7% | 7% | 0.87 | 0.47% (0.29%) |
+| 2019 | 5.0% | 5.8% | 5% | 1.01 | 0.19% (0.26%) |
+| 2020 | 5.6% | 8.2% | 6% | 0.92 | 0.14% (0.38%) |
+| 2021 | 4.1% | 5.2% | 3% | 1.02 | 0.17% (0.30%) |
+| 2022 | 6.0% | 9.2% | 4% | 1.01 | 0.20% (0.43%) |
+| 2023 | 4.5% | 5.6% | 5% | 1.05 | 0.20% (0.39%) |
+| 2024 | 4.8% | 5.9% | 5% | 0.87 | 0.27% (0.54%) |
+| 2025 | 5.5% | 5.6% | 6% | 0.88 | 0.24% (0.59%) |
+| 2026 (to 10-24) | 8.1% | 7.9% | 8% | 0.96 | 0.22% (0.44%) |
+
+Three months stand out: November 2016 (22%), February 2022 (16%, the invasion
+of Ukraine; March 10%) and February–March 2026 (13.9%, 12.7%; r/me_irl 27%,
+26%). From April 2026 r/memes was back to 5–9% while r/me_irl stayed above 20%
+through June. Comments: r/memes' rate in February–March 2026 was 0.35%
+(r/mildlyinteresting 0.46%); r/me_irl's 3.2%, 15x its 2016–25 rate.
+
+Crowd co-activity (400 posters per half-year against r/aww, from 2012): no
+excess through 2024H1 (−0.1 points on average, 2017–2024H1; two significant
+deficits, 2019H2 and 2022H1); +2.75 to +4.5 points from 2024H2 to 2026H1, p 0.001–0.03 in
+each; 2026H2 so far +1.5 (p 0.28).
+
+**Moderation.** The no-politics rule, from removal flairs and the moderators'
+posts (stickied or mod-distinguished, from the census): the first removal flair
+naming politics is "political - read the sidebar" (2015-01); "political
+agenda" follow in 2015, "no politics" in November 2018, and from February 2019
+the flairs name the rule, "Removed/Rule11" and later "!Rule 11 - NO MEMES ABOUT
+POLITICS"; from April 2024, when the rules were cut and politics moved under "!Rule 2 - NO
+MEMES ABOUT PROHIBITED TOPICS", "Removed/Rule2". `deep_series.py` counts those
+(CONFIG `rule_flair`, by period): 13 in 2018, 574 in 2019, 1,598 in 2020,
+1,478 in 2021, 1,109 in 2022, 955 in 2023, 1,782 in 2024, 891 in 2025, 494 in
+2026 to date. Highest months: January 2021 (916) and November 2020 (719). These count the
+removals the archive saw with a flair, not all removals. Announcements: 2019-05-29 rules
+consolidated, politics kept; 2020-09-30, 2020-11-04 and 2021-01-07 (the day
+after the Capitol riot, 14,087 points) Rule 11 reminders; 2021-01-22 a single
+thread for Bernie Sanders memes; 2024-04-03 fewer rules (Rule 2); 2024-07-14 a
+Rule 2 reminder; 2025-09-11 "zero tolerance"; 2026-02-14 "Don't make me tap the
+sign", the sign reading "Politics" struck through, 62% upvoted, 1 comment.
+Removals under the rule were 39 in February 2026 and 161 in March, the most
+since January 2025; the front page fell to 6.5% in April.
+
+War is Rule 10 ("!Rule 10 - NO MEMES ABOUT DEATHS/TERROR ATTACKS/WAR/ETC."),
+whose removal flairs went from 232 in January 2022 to 663 in February. Of the
+70 political front-page posts of February–March 2022, 29 (41%) were removed by
+moderators, against 10% of the rest; of those 29, 21 carry no removal flair, 3
+cite reposts, 3 Rule 10 (one also the politics rule), 1 the politics rule, 1
+"must be memes".
+
+Front-page removal (archive, from late 2019): political posts more often than
+others in 2020 (27% vs 20%, p 0.015), 2021 (28% vs 17%, p 0.002), 2022 (40% vs
+17%, p < 0.001) and 2023 (15% vs 8%, p 0.007); from 2024 almost none recorded
+for either, though 61% of all 2024 submissions were removed. As on r/pics, the
+archive may simply not see late removals there.
+
+Labeled share and random-submission share track each other: the front page
+does not amplify political posts on r/memes (contrast r/me_irl 2026, ~2.5x).

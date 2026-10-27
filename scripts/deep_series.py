@@ -11,7 +11,8 @@ Usage: python3 scripts/deep_series.py SUB
     but not used: it reads the side pictured, not the side taken), removal by
     label, newcomers vs regulars, the vote premium and the day's #1 slot
   * submissions: the seeded random 100 a month (honest_sub.frontpage)
-  * moderation from the census: removed and deleted shares of all posts
+  * moderation from the census: removed and deleted shares of all posts, and
+    (CONFIG rule_flair) the posts flaired as removed under a no-politics rule
   * comments naming US politics (scripts/comment_index.py) against
     r/mildlyinteresting, with r/pics for scale
   * crowd co-activity (scripts/crowd_run.py) against r/aww
@@ -21,7 +22,7 @@ Usage: python3 scripts/deep_series.py SUB
   * control: another sub's front page on the same image labeler, and its
     title labels on the same posts
 """
-import datetime as dt, json, pathlib, statistics, sys
+import datetime as dt, json, pathlib, re, statistics, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -40,7 +41,12 @@ CONFIG = {
     "me_irl": {"events": ["2maulm", "80ib9u", "gwdqsz", "mg42qd", "1ablalf", "1glgigy", "1i9epxz",
                           "1kb8cqu", "1p5uz88", "1qouihe", "1scqcco", "1wjy2an"],
                "control": "memes", "crowd_since": "2015H1"},
-    "memes": {"events": [], "control": "me_irl", "crowd_since": "2012H1"},
+    "memes": {"events": ["bulv4i", "j2exqm", "jo05dd", "ksm802", "l2rm9a", "1bug5i6", "1e2rfwg", "1ne99pd", "1r4jnof"],
+              "control": "me_irl", "crowd_since": "2012H1",
+              # removal flairs naming the no-politics rule: "political agenda",
+              # "!Rule 11 - NO MEMES ABOUT POLITICS"; from April 2024 the rule is
+              # Rule 2, "NO MEMES ABOUT PROHIBITED TOPICS" (politics among them)
+              "rule_flair": [("0000-00", "2024-03", r"politic|rule ?11\b"), ("2024-04", "9999-99", r"rule ?2\b")]},
 }
 
 
@@ -106,10 +112,13 @@ def main():
         k, cutoff = f.name[:7], f.stat().st_mtime - MATURE
         posts = list(read_posts(f))
         r = Counter(posts=len(posts))
+        rule = next((re.compile(rx, re.I) for a, b, rx in cfg.get("rule_flair", ()) if a <= k <= b), None)
         for p in posts:
             rc = p.get("removed_by_category")
             r["removed"] += rc in REMOVED
             r["deleted"] += rc == "deleted"
+            if rule and rule.search(p.get("link_flair_text") or ""):
+                r["rule_rm"] += 1
             if p["id"] in wanted:
                 events[p["id"]] = p
         for d, ps in top_of_days(posts, 10).items():
@@ -180,6 +189,7 @@ def main():
             "ratio_oth": statistics.median([x["ratio"] for x in rows if not x["pol"] and x["ratio"]]) if len(oth) >= 10 else None,
             "rm_pol": a / na if na else None, "rm_oth": c / nc if nc else None,
             "rm_p": fisher_exact_two_sided(a, na - a, c, nc - c) if na and nc else None,
+            **({"rule_rm": s("rule_rm")} if "rule_flair" in cfg else {}),
         })
 
     crowd = defaultdict(lambda: defaultdict(lambda: [0, 0]))

@@ -72,7 +72,7 @@ document.querySelectorAll('.chart[data-key]').forEach(box => {
     const h = document.createElement('div'); h.textContent = d.months[i]; tip.append(h);
     d.series.forEach(s => {
       const row = document.createElement('div'), k = document.createElement('i'), b = document.createElement('b');
-      k.style.background = `var(${s.color})`;
+      k.style.background = s.dash ? `repeating-linear-gradient(90deg,var(${s.color}) 0 5px,transparent 5px 8px)` : `var(${s.color})`;
       const v = s.values[i];
       b.textContent = v == null ? '–' : (100 * v).toFixed(d.digits) + '%';
       row.append(k, b, document.createTextNode(' ' + s.name)); tip.append(row);
@@ -88,10 +88,12 @@ document.querySelectorAll('.chart[data-key]').forEach(box => {
 """
 
 
-def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300):
-    """series: [{name, color (css var), values: [float|None] aligned to months}];
-    events: [(YYYY-MM-DD, number)], drawn as numbered hairlines."""
-    W, L, R, T, B = 720, 46, 150, 26, 30
+def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300, right=150):
+    """series: [{name, color (css var), values: [float|None] aligned to months,
+    dash (optional)}];
+    events: [(YYYY-MM-DD, number)], drawn as numbered hairlines; right: room
+    for the end labels."""
+    W, L, R, T, B = 720, 46, right, 26, 30
     dx = (W - L - R) / (len(months) - 1)
     y = lambda v: T + (h - T - B) * (1 - v / ymax)
     parts = []
@@ -118,7 +120,8 @@ def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300):
                 pen = False; continue
             d += f'{"L" if pen else "M"}{L + i * dx:.1f},{y(min(v, ymax)):.1f}'
             pen = True
-        parts.append(f'<path class="ln" d="{d}" style="stroke:var({s["color"]})"/>')
+        dash = ";stroke-dasharray:5 4" if s.get("dash") else ""
+        parts.append(f'<path class="ln" d="{d}" style="stroke:var({s["color"]}){dash}"/>')
         last = max((i for i, v in enumerate(s["values"]) if v is not None), default=None)
         if last == len(months) - 1:  # a series that stops early is left to the legend
             v = s["values"][last]
@@ -132,13 +135,21 @@ def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300):
                      f'<text class="lbl" x="{W - R + 14}" y="{e["ly"] + 4:.1f}">{esc(e["name"])} {100 * e["v"]:.{digits}f}%</text>')
     parts.append(f'<line class="xh" x1="0" x2="0" y1="{T}" y2="{y(0):.1f}" style="display:none"/>')
     data = {"months": months, "x0": L, "dx": dx, "digits": digits,
-            "series": [{"name": s["name"], "color": s["color"], "values": s["values"]} for s in series]}
-    legend = "".join(f'<span><i style="background:var({s["color"]})"></i>{esc(s["name"])}</span>' for s in series)
+            "series": [{"name": s["name"], "color": s["color"], "values": s["values"], **({"dash": True} if s.get("dash") else {})}
+                       for s in series]}
+    legend = "".join(f'<span><i style="background:{swatch(s)}"></i>{esc(s["name"])}</span>' for s in series)
     blob = json.dumps(data).replace("</", "<\\/")
     return (f'<div class="chart" data-key="{key}"><svg viewBox="0 0 {W} {h}" role="img" aria-label="{esc(", ".join(s["name"] for s in series))}">'
             + "".join(parts) + '</svg><div class="tip" style="display:none"></div></div>'
             + (f'<div class="legend">{legend}</div>' if len(series) > 1 else "")
             + f'<script type="application/json" id="{key}">{blob}</script>')
+
+
+def swatch(s):
+    """Legend key: a solid line, or dashed for a series drawn dashed (the same
+    sub measured another way)."""
+    c = f'var({s["color"]})'
+    return f"repeating-linear-gradient(90deg,{c} 0 5px,transparent 5px 8px)" if s.get("dash") else c
 
 
 def table(head, rows, num=()):
