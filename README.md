@@ -252,6 +252,7 @@ all of it:
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
+| `docs/videos.html` | `scripts/videos_page.py` | `data/out/deep/videos.json` (`scripts/deep_series.py videos`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -321,6 +322,21 @@ python3 scripts/image_label_check.py validate me_irl                  # also: pi
 python3 scripts/comment_index.py me_irl mildlyinteresting
 python3 scripts/crowd_run.py --subs me_irl aww --per-bucket 400 --since 2015H1
 python3 scripts/deep_series.py me_irl && python3 scripts/me_irl_page.py
+```
+
+The r/videos deep dive reads titles, from 2008, on `gemma-4-26b-a4b-qat`
+(the model loaded on the LAN host at the time; political-vs-not only, since
+it reverses sides). Labels from any model but the production 31b go to their
+own file, and `labeler_check.py model` measures that model first:
+
+```bash
+python3 scripts/census.py videos
+LMS_MODEL=google/gemma-4-26b-a4b-qat python3 scripts/labeler_check.py model && python3 scripts/labeler_check.py report
+LMS_MODEL=google/gemma-4-26b-a4b-qat python3 scripts/frontpage_label.py videos --sample 100 \
+    --out data/out/frontpage/videos.labels.gemma-4-26b-a4b-qat.jsonl   # and r/pics, the control
+python3 scripts/comment_index.py videos mildlyinteresting
+python3 scripts/crowd_run.py --subs videos aww --per-bucket 400 --since 2009H1
+python3 scripts/deep_series.py videos && python3 scripts/videos_page.py
 ```
 
 All of them resume where they stopped.

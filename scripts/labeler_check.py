@@ -30,6 +30,7 @@ when it stays beyond it after allowing for sampling error (95%); otherwise it is
   python3 scripts/labeler_check.py context   # the same titles with other batch-mates (needs --repeat first)
   python3 scripts/labeler_check.py replay    # the first production batches of gemma-only subs, title for title
   python3 scripts/labeler_check.py stream WhitePeopleTwitter [--order shuffle]   # a whole front page, gemma alone
+  LMS_MODEL=google/gemma-4-26b-a4b-qat python3 scripts/labeler_check.py model   # every item on another LAN model
   python3 scripts/labeler_check.py report    # also written to data/out/labeler_check/report.txt
 """
 import argparse, concurrent.futures as cf, json, math, os, pathlib, random, statistics, sys, threading, time
@@ -215,6 +216,29 @@ def cmd_gemma(a):
     with cf.ThreadPoolExecutor(a.concurrency) as ex:
         list(ex.map(work, chunks))
     print(f"gemma done: {n[0]:,} in {time.time() - t0:.0f}s")
+
+
+def cmd_model(a):
+    """Every item, trial and sub, labeled by the LAN model LMS_MODEL names, in batches of 40 from one sub as the
+    screening sent them; the report scores it as "<model> alone". Added 2026-10-30 for gemma-4-26b-a4b-qat, the
+    model the host had loaded for r/videos' deep dive. -> data/out/labeler_check/<model>.jsonl"""
+    from honest_sub.llm import MODEL
+    from honest_sub.topic import MODEL_TAG
+    out = OUT / f"{MODEL.split('/')[-1]}.jsonl"
+    done = set(by_id(out))
+    todo = sorted({it["id"]: it for it in load(ITEMS) if it["id"] not in done}.values(), key=lambda it: (it["sub"], it["id"]))
+    chunks = []
+    for _, grp in groupby(todo, key=lambda it: it["sub"]):
+        grp = list(grp)
+        chunks += [[(it["id"], it["title"], True) for it in grp[k:k + 40]] for k in range(0, len(grp), 40)]
+    print(f"{MODEL}: {len(done):,} done, {len(todo):,} titles in {len(chunks)} batches at {a.concurrency} concurrent",
+          flush=True)
+    t0 = time.time()
+    for k in range(0, len(chunks), 50):  # written every 50 batches, so a kill loses little
+        got = gemma_batches(chunks[k:k + 50], a.concurrency)
+        with out.open("a") as fh:
+            fh.writelines(json.dumps({"id": i, "label": l, "m": MODEL_TAG}) + "\n" for i, l in got.items())
+        print(f"  {min(k + 50, len(chunks))}/{len(chunks)} batches, {time.time() - t0:.0f}s", flush=True)
 
 
 def gemma_batches(batches, concurrency):
@@ -411,6 +435,10 @@ def cmd_report(a):
     cands = {"gemma alone": lambda it: (gemma_of(it), False),
              "jev-1.14 >= 0.8": hybrid(j14, 0.8), "jev-1.14 >= 0.9": hybrid(j14, 0.9),
              "clef >= 0.7": hybrid(cl, 0.7), "clef >= 0.8": hybrid(cl, 0.8)}
+    other = {f.stem: by_id(f) for f in sorted(OUT.glob("gemma-4-*.jsonl"))}  # cmd_model's files
+    for name, got in other.items():
+        cands[f"{name.removeprefix('gemma-4-').removesuffix('-qat')} alone"] = (
+            lambda got: lambda it: ((got.get(it["id"]) or {}).get("label"), False))(got)
 
     T = [it for it in items if it["set"] == "trial"]
     V = [it for it in T if it.get("slow")]
@@ -421,7 +449,8 @@ def cmd_report(a):
                 ("clef alone (served)", lambda it: it["clef_served"]),
                 ("clef alone (batch)", lambda it: cl(it)[0]),
                 ("hybrid jev-1.13 >= 0.8", lambda it: hybrid(j13, 0.8)(it)[0])]
-    labelers += [(f"hybrid {k}", (lambda f: lambda it: f(it)[0])(f)) for k, f in cands.items() if k != "gemma alone"]
+    labelers += [(k if k.endswith(" alone") else f"hybrid {k}", (lambda f: lambda it: f(it)[0])(f))
+                 for k, f in cands.items() if k != "gemma alone"]
     say("  vs the reference (validation set):")
     for name, f in labelers:
         say(f"    {name:24s} {agree([(f(it), it['slow']) for it in V])}")
@@ -572,7 +601,7 @@ def cmd_report(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sample", "jev", "gemma", "context", "replay", "stream", "report"))
+    ap.add_argument("cmd", choices=("sample", "jev", "gemma", "model", "context", "replay", "stream", "report"))
     ap.add_argument("subs", nargs="*", help="stream: one sub; replay: gemma-only subs (default funny videos AdviceAnimals)")
     ap.add_argument("--order", choices=("month", "shuffle"), default="month", help="stream: batch order")
     ap.add_argument("--workers", type=int, default=6, help="sample: census readers")
@@ -584,8 +613,8 @@ def main():
         if len(a.subs) != 1:
             ap.error("stream takes one sub")
         a.sub = a.subs[0]
-    {"sample": cmd_sample, "jev": cmd_jev, "gemma": cmd_gemma, "context": cmd_context, "replay": cmd_replay,
-     "stream": cmd_stream, "report": cmd_report}[a.cmd](a)
+    {"sample": cmd_sample, "jev": cmd_jev, "gemma": cmd_gemma, "model": cmd_model, "context": cmd_context,
+     "replay": cmd_replay, "stream": cmd_stream, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

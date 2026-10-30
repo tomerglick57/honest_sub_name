@@ -970,7 +970,7 @@ being removed. On r/pics the 2024 change came with new, politically active
 posters. Removal-reason flairs and moderator stickies date
 such decisions without labeling anything, and are worth reading on every
 screened sub. (r/me_irl below is the same kind of case, from its moderators'
-announcements.)
+announcements; the r/videos deep dive, 2026-10-30, reads the whole history.)
 
 Correction (2026-10-26): the batch 2–3 reading said r/videos ran at 6–15% a
 month through mid-2025 and 72–88% every month since 2025-10. 6–15% is the 10th
@@ -1364,3 +1364,161 @@ archive may simply not see late removals there.
 
 Labeled share and random-submission share track each other: the front page
 does not amplify political posts on r/memes (contrast r/me_irl 2026, ~2.5x).
+
+### r/videos in depth (2026-10-30): titles, on the smaller model
+
+r/videos' titles describe the video, so the deep dive reads the titles, like
+the r/pics monitor, from 2008 instead of the screening's 2023. Page:
+`docs/videos.html` (`scripts/deep_series.py videos`, `scripts/videos_page.py`).
+The rule change found on 2026-10-22 (above) is the reason for the page; this
+entry measures the years before it as well.
+
+**Census.** Every post from 2008-01 to 2026-10, 6,866,987 in 226 months; the
+44 months from 2023 on came from the screening, the other 182 were fetched in
+one run (478 min, no month flagged CHECK against the archive's own count,
+none missing). The screening's 2026-09 was partial and was
+refetched. Front page and random sample as for r/pics: each UTC day's top 10
+by final score, removed posts included, and 100 random posts a month, 89,534
+titles.
+
+**Labeler.** The shared LAN host had only `gemma-4-26b-a4b-qat` loaded (the
+production labeler is `gemma-4-31b-qat`), and the user chose to use it rather
+than load the 31b. The production rubric and settings, 40 titles a request;
+`frontpage_label.py --out` keeps its labels in their own file
+(`videos.labels.gemma-4-26b-a4b-qat.jsonl`), and `honest_sub/topic.py`'s
+model tag follows `LMS_MODEL`. Before labeling, `labeler_check.py model` ran
+the 26b on the 25,520 check items (2026-10-23 entry):
+
+| check | 26b | 31b (production) |
+|---|---|---|
+| vs the reasoning reference, 261 r/pics titles | political-vs-not 88.9% (κ 0.76), 4-way 76.2% | 96.2% (κ 0.91), 86.2% |
+| reference-political titles called O (of 180) | 28 | 2 |
+| reference-O titles called political (of 81) | 1 | 8 |
+| reference-L titles (68) | 41 L, 15 R, 9 O, 3 P | 59 L, 8 R, 1 P |
+| vs production, 1,011 r/pics titles | 93.9% (κ 0.84), 4-way 89.6% | – |
+| per sub, 49 subs, the 1 pp / 10% bar | 24 ok, 6 unresolved, **19 FAIL** | – |
+| mean move in political share, general / reaction subs, 2023 and 2024+ | −0.36 / −0.95 pp, −1.80 / −3.50 pp | – |
+| L / R since 2024, pooled | −31.4% / +106.5% | – |
+| r/videos | 2023 −2.2 pp, 2024+ −5.9 pp; L −23.7%, R +96.8%: FAIL | – |
+
+It undercounts politics and reverses sides: it reads the side of whoever a
+title names ("Trump replaces paper towels with shitty hats" → R), the failure
+of the image labeler's first pass. (The 26b labeled the site's results before
+2026-09-09, with the settings of that time; in production's fast batches of 40
+it is the weaker model.) After the check the user chose to label
+r/videos with it anyway, **political-vs-not only, no sides**, with the
+undercount stated. Two checks on the full front pages:
+
+* **r/pics, whole history** (90,148 front-page titles, both models): agreement
+  on political-vs-not 97.1%; yearly shares within about a point through 2023,
+  3–4 points lower from 2024, when r/pics turned political (26b / 31b ratio
+  0.91–0.93):
+
+| r/pics | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 26b | 10.6 | 6.8 | 5.3 | 5.2 | 4.6 | 4.4 | 5.9 | 5.9 | 7.2 | 11.6 | 8.5 | 12.5 | 18.3 | 15.4 | 14.6 | 14.6 | 31.4 | 40.3 | 37.9 |
+| 31b | 10.8 | 6.1 | 5.0 | 4.8 | 3.7 | 3.9 | 4.8 | 5.5 | 6.3 | 11.6 | 8.3 | 12.2 | 18.7 | 15.9 | 14.8 | 14.9 | 34.2 | 44.4 | 40.8 |
+
+* **r/videos, 2023 on** (13,543 posts labeled by both): 26b 24.9% political,
+  31b 27.7%, agreement 94.4% (192 political only to the 26b, 566 only to the
+  31b). October 2025 to August 2026, the months the screening labeled in full:
+  71% against 77%.
+
+So the page's shares are floors, a few points low where politics is common.
+The chart shows the screening's 31b labels from 2023 beside the 26b's.
+
+**A check with no model.** `deep_series.py` CONFIG `name` counts front-page
+titles containing a word, here `\btrump`: 39 of 61,421 front-page titles in
+2008–2024 (none in 2018 or 2019, one in 2016), 0 in June–August 2025, 29 in
+September 2025, then 22–46% of each month's front page from October 2025.
+
+**Results** (26b, front page; the production labeler on the months it
+labeled in full):
+
+| year | front page political | production labeler | random submissions | #1 slot political | median score, political / other | titles naming Trump | removal flairs naming politics | comments naming US politics (r/mildlyinteresting) |
+|---|---|---|---|---|---|---|---|---|
+| 2008 | 18.3% | – | 16.4% | 23% | 1.36 | 1 | 5 | 2.40% |
+| 2009 | 10.1% | – | 7.6% | 10% | 0.95 | 4 | 0 | 0.76% |
+| 2010 | 7.5% | – | 5.6% | 7% | 1.03 | 2 | 5 | 0.49% |
+| 2011 | 7.3% | – | 5.3% | 5% | 1.04 | 5 | 0 | 0.44% |
+| 2012 | 5.9% | – | 5.8% | 5% | 0.97 | 3 | 11 | 0.35% (0.13%) |
+| 2013 | 5.6% | – | 5.9% | 4% | 0.98 | 3 | 244 | 0.30% (0.14%) |
+| 2014 | 5.6% | – | 6.4% | 5% | 1.03 | 3 | 981 | 0.32% (0.13%) |
+| 2015 | 6.0% | – | 6.5% | 5% | 0.97 | 4 | 2,947 | 0.36% (0.16%) |
+| 2016 | 3.8% | – | 8.1% | 4% | 1.01 | 1 | 29,449 | 0.69% (0.46%) |
+| 2017 | 3.6% | – | 5.8% | 4% | 1.04 | 1 | 24,149 | 0.76% (0.42%) |
+| 2018 | 3.8% | – | 4.8% | 8% | 1.61 | 0 | 12,634 | 0.69% (0.29%) |
+| 2019 | 7.3% | – | 3.8% | 8% | 1.06 | 0 | 11,818 | 0.95% (0.26%) |
+| 2020 | 9.5% | – | 6.8% | 8% | 1.14 | 1 | 19,873 | 1.63% (0.38%) |
+| 2021 | 6.3% | – | 4.6% | 7% | 1.26 | 3 | 8,049 | 1.00% (0.30%) |
+| 2022 | 7.0% | – | 6.7% | 11% | 1.57 | 3 | 7,727 | 1.03% (0.43%) |
+| 2023 | 6.2% | 6.7% | 4.6% | 8% | 1.66 | 3 | 3,932 | 1.05% (0.39%) |
+| 2024 | 7.4% | 8.5% | 4.9% | 14% | 1.62 | 2 | 3,513 | 1.67% (0.54%) |
+| 2025 | 25.0% | 28.8% | 11.3% | 33% | 3.33 | 324 | 2,413 | 6.12% (0.59%) |
+| 2026 (to 10-26) | 75.6% | 80.8% | 28.1% | 86% | 1.84 | 1,123 | 0 | 15.40% (0.44%) |
+
+Before November 2015 the rule, in the moderators' words then, "targeted only a
+very narrow set of content which contained actual politicians or explicit
+discussions of or references to national or international political
+activity"; 2010–15 ran 5.6–7.5% a year. After it was widened to all political
+content (2015-11-15), 2016–18 ran 3.6–3.8% while r/pics' front page, same
+labeler, ran 7.2–11.6%; November 2016 5.0% against r/pics' 18.0%, January 2017
+1.6% against 16.1%. 2019–24: 6.2–9.5%. January–March 2025: 12.6–16.1%;
+June–August 6.8–11.0%. After the pause (2025-09-18): September 26.0%,
+October 72.9%, then 49.0–80.3% a month (31b 56.8–88.1%), above r/pics in every
+month. Random submissions rose from 7–9 of 100 a month (June–August 2025) to 18–35,
+so the front page amplified a rise in what was posted: 2026's front page 75.6%
+against 28.1% of submissions. Median scores: political and other posts within
+5% of each other in 2009–17; political 1.06–1.66x in 2018–24 (the few that
+survived the rule); 3.33x in 2025, 1.84x in 2026; the day's #1 political on
+86% of 2026's days. Tenure: in 2025, 31.9% of newcomers' front-page posts were
+political against 20.6% of regulars'; in 2026 77.9% and 73.0%.
+
+Comments naming US politics: 0.30–1.67% a year in 2012–24 (r/mildlyinteresting
+0.13–0.54%, r/pics 0.32–7.97%), 2.4% in 2008 (6.9–7.2% in September–October
+2008); 11.3–17.3% every month since October 2025 against r/pics' 4.0–6.6%. The
+rule never covered comments.
+
+**Crowd** (M7, `crowd_run.py --since 2009H1`, 400 posters per half-year
+2009H1–2026H2 against r/aww's; r/aww's archive holds only 189, 349 and 358
+posters in 2009H1, 2009H2 and 2010H1). 2012–23: +1.9 points on average,
+p < 0.05 (Fisher) in 6 of 24 half-years. 2024H1–2025H1, while the rule held:
+10.0–12.8% against 1.5–3.0%, +9.0 points, p ≤ 2e-6 in each. Since the pause
+(2025H2–2026H2): 11.3–14.8% against 1.5–2.0%, +10.9 points, p ≤ 1e-7 in each.
+The posters changed a year and a half before the front page did: 7.4%
+political in 2024, no month from 2010 to August 2025 above 17.7% (June 2020).
+2009–11 both crowds read 9.0–46.0%, the small-Reddit era the baseline absorbs;
+2009H1 is the one bucket where r/videos reads lower (30.0% vs 46.0%).
+
+**Moderation.** Removal flairs naming politics (`rule_flair` regex
+`politic`): "Political" (2013), "R1: political" (2014), "Rule 1: Politics"
+(2015), "R1: Political" / "R1: No Politics" to July 2023, "R2: Political" /
+"R2: No Politics" from August 2023. 173 a month in January–October 2015, 2,454
+a month in 2016 (29,449 in the year, the most); 98–560 a month in 2023–25;
+197 in September 2025, 16 in October, none since. Announcements (every stickied
+or moderator-distinguished post in the census, 115): 2011-05-01 "No politics,
+please" (the first mention of the rule); 2015-11-15 r/PoliticalVideo and the
+widened rule; 2016-11-08 election day, political videos to r/PoliticalVideo
+with gold as prizes; 2017-11-21 a net-neutrality megathread, the moderators'
+own exception, score 155,689, the month's top post; 2023-06 the API blackout
+and a month of joke rules voted by users (every video must include John
+Oliver; profane titles; all caps), with removals under the politics rule
+still flaired (119 in June, 98 in July); 2024-04-29 AI videos
+banned; 2024-07-13 "a politics-free and gore-free zone" (41% upvoted);
+2025-01-13 the Elon Musk exception; 2025-09-18 the pause. The pause thread
+(752 comments, fetched): the moderators did not reply; the top comments were
+"Videos gonna turn into another politics sub even with restrictions" (264) and
+"1 hour into this, and almost every single post now is political" (124).
+
+Front-page removal (archive, from late 2019): political posts removed more
+often than others in 2020 (53% vs 12%), 2021 (31% vs 5%), 2022 (33% vs 5%) and
+2023 (19% vs 6%), p < 0.001 each; from 2024 almost none recorded for either
+(2% and 1%), though 63% of all 2024 submissions were removed.
+
+Reading: the 26b changes the level, not the shape. Fourteen years of a rule
+that held, through four US elections, show on the front page, in the titles
+naming Trump and in the comments; all three moved in the month the rule was
+paused, and the titles naming Trump alone passed the cap's 20% in every month
+since. The crowd did not wait for the pause: posters active in political subs
+arrived in 2024, and the front page did not follow until the rule was
+lifted.

@@ -16,11 +16,17 @@ Measured on gemma-4-31b-qat at 192.168.1.185 (2026-09-12):
   * against the earlier 26B stance labels: 93.5% agreement on political vs
     not, 85.5% on the 4-way label (200 titles); disagreement sits mostly on
     the P/L boundary, which is why stance is reported as the secondary layer.
+
+LMS_MODEL picks the LAN model and the tag follows it: gemma-4-26b-a4b-qat
+labels r/videos' deep dive (the user's choice, 2026-10-30, the 31b not loaded),
+checked against the 31b in scripts/labeler_check.py.
 """
 from __future__ import annotations
 
+from honest_sub.llm import MODEL
+
 LABELS = ("O", "P", "L", "R")
-MODEL_TAG = "gemma-4-31b-qat/no-reasoning/t0/v1"
+MODEL_TAG = f"{MODEL.split('/')[-1]}/no-reasoning/t0/v1"
 
 SYSTEM = """\
 You label Reddit r/pics post titles by subject and US political stance. For each numbered title output exactly one label:

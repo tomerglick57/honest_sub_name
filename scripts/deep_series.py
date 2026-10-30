@@ -1,6 +1,7 @@
-"""A sub's deep dive from its images: every series, from the census and the
-labels, in data/out/deep/<sub>.json for its page (scripts/<sub>_page.py).
-Built for r/me_irl and r/memes; CONFIG holds what differs between subs.
+"""A sub's deep dive from its images or its titles: every series, from the
+census and the labels, in data/out/deep/<sub>.json for its page
+(scripts/<sub>_page.py). Built for r/me_irl and r/memes (images) and r/videos
+(titles); CONFIG holds what differs between subs.
 
 Usage: python3 scripts/deep_series.py SUB
 
@@ -12,7 +13,8 @@ Usage: python3 scripts/deep_series.py SUB
     label, newcomers vs regulars, the vote premium and the day's #1 slot
   * submissions: the seeded random 100 a month (honest_sub.frontpage)
   * moderation from the census: removed and deleted shares of all posts, and
-    (CONFIG rule_flair) the posts flaired as removed under a no-politics rule
+    (CONFIG rule_flair) the posts flaired as removed under a no-politics rule;
+    (CONFIG name) front-page titles naming one word, with no model
   * comments naming US politics (scripts/comment_index.py) against
     r/mildlyinteresting, with r/pics for scale
   * crowd co-activity (scripts/crowd_run.py) against r/aww
@@ -21,6 +23,11 @@ Usage: python3 scripts/deep_series.py SUB
     on the same front-page posts
   * control: another sub's front page on the same image labeler, and its
     title labels on the same posts
+
+A sub with CONFIG "titles" is read from its titles instead: the labels of that
+LAN model (scripts/frontpage_label.py --out data/out/frontpage/<sub>.labels.<model>.jsonl),
+the side from the label itself, and the production labels (<sub>.labels.jsonl)
+and the control's on the same model in place of the title and image checks.
 """
 import datetime as dt, json, pathlib, re, statistics, sys
 from collections import Counter, defaultdict
@@ -36,7 +43,9 @@ REMOVED = ("moderator", "automod_filtered", "reddit", "anti_evil_ops", "content_
 YEAR = 365 * 86400
 # events: announcements quoted on the page (ids of the census's stickied or
 # mod-distinguished posts); control: the sub compared on the same labeler;
-# crowd_since: the first half-year with enough posters to sample
+# crowd_since: the first half-year with enough posters to sample; titles: the
+# title labeler's model, for a sub read from its titles; name: a word counted
+# in front-page titles, a check that needs no model
 CONFIG = {
     "me_irl": {"events": ["2maulm", "80ib9u", "gwdqsz", "mg42qd", "1ablalf", "1glgigy", "1i9epxz",
                           "1kb8cqu", "1p5uz88", "1qouihe", "1scqcco", "1wjy2an"],
@@ -47,6 +56,11 @@ CONFIG = {
               # "!Rule 11 - NO MEMES ABOUT POLITICS"; from April 2024 the rule is
               # Rule 2, "NO MEMES ABOUT PROHIBITED TOPICS" (politics among them)
               "rule_flair": [("0000-00", "2024-03", r"politic|rule ?11\b"), ("2024-04", "9999-99", r"rule ?2\b")]},
+    "videos": {"events": ["h1eqf", "3sure8", "5bwfnl", "7ejban", "1e2o25r", "1i040tn", "1nkffbv"],
+               "control": "pics", "crowd_since": "2009H1", "titles": "gemma-4-26b-a4b-qat", "name": r"\btrump",
+               # "Political" (2013), "R1: political", "Rule 1: Politics", "R1: No Politics",
+               # from August 2023 "R2: Political" / "R2: No Politics"
+               "rule_flair": [("0000-00", "9999-99", r"politic")]},
 }
 
 
@@ -93,10 +107,15 @@ def main():
     sub = sys.argv[1]
     cfg, out = CONFIG[sub], pathlib.Path("data/out/deep") / f"{sub}.json"
     wanted = cfg["events"]
-    cdir = pathlib.Path("data/census") / sub
-    fetch = jsonl(pathlib.Path("data/images") / sub / "_fetch.jsonl")
-    lab = jsonl(pathlib.Path("data/out/frontpage") / f"{sub}.img_labels.jsonl")
-    stance = jsonl(pathlib.Path("data/out/frontpage") / f"{sub}.img_stance.jsonl")
+    cdir, fdir = pathlib.Path("data/census") / sub, pathlib.Path("data/out/frontpage")
+    model = cfg.get("titles")
+    name = re.compile(cfg["name"], re.I) if cfg.get("name") else None
+    if model:
+        fetch, stance, lab = {}, None, jsonl(fdir / f"{sub}.labels.{model}.jsonl")
+    else:
+        fetch = jsonl(pathlib.Path("data/images") / sub / "_fetch.jsonl")
+        lab = jsonl(fdir / f"{sub}.img_labels.jsonl")
+        stance = jsonl(fdir / f"{sub}.img_stance.jsonl")
     files = sorted(cdir.glob("*.jsonl.zst"))
 
     # first post of every author, for tenure
@@ -131,12 +150,14 @@ def main():
                 rm = p.get("removed_by_category") in REMOVED
                 r["fp_removed"] += rm
                 r["fp_removed_img"] += rm and bool(img)
+                if name:
+                    r["fp_name"] += bool(name.search(p.get("title") or ""))
                 l = (lab.get(p["id"]) or {}).get("label")
                 if l is None:
                     continue
                 pol = l != "O"
                 r["fp_n"] += 1; r["fp_pol"] += pol; r[f"fp_{l}1"] += 1
-                side = (stance.get(p["id"]) or {}).get("side") if pol else None
+                side = ((stance.get(p["id"]) or {}).get("side") if stance is not None else l if l in "LR" else None) if pol else None
                 if side:
                     r["fp_sided"] += 1; r[f"fp_{side}"] += 1
                 r["fp_rm_pol"] += rm and pol; r["fp_rm_non"] += rm and not pol
@@ -190,6 +211,7 @@ def main():
             "rm_pol": a / na if na else None, "rm_oth": c / nc if nc else None,
             "rm_p": fisher_exact_two_sided(a, na - a, c, nc - c) if na and nc else None,
             **({"rule_rm": s("rule_rm")} if "rule_flair" in cfg else {}),
+            **({"fp_name": s("fp_name")} if "name" in cfg else {}),
         })
 
     crowd = defaultdict(lambda: defaultdict(lambda: [0, 0]))
@@ -218,15 +240,14 @@ def main():
                        "title": p["title"], "author": p["author"], "score": p.get("score"),
                        "ratio": p.get("upvote_ratio"), "comments": p.get("num_comments")})
 
-    fdir = pathlib.Path("data/out/frontpage")
     tlab = jsonl(fdir / f"{sub}.labels.jsonl")
     titles = {"months": front_series(sub, tlab), "pairs": pairs(lab, tlab)} if tlab else {}
     control, ctrl = {}, cfg["control"]
-    clab = jsonl(fdir / f"{ctrl}.img_labels.jsonl")
+    clab = jsonl(fdir / (f"{ctrl}.labels.{model}.jsonl" if model else f"{ctrl}.img_labels.jsonl"))
     if clab:
         ctlab = jsonl(fdir / f"{ctrl}.labels.jsonl")
         control = {"sub": ctrl,
-                   "months": front_series(ctrl, clab, jsonl(pathlib.Path("data/images") / ctrl / "_fetch.jsonl")),
+                   "months": front_series(ctrl, clab, None if model else jsonl(pathlib.Path("data/images") / ctrl / "_fetch.jsonl")),
                    "titles": front_series(ctrl, ctlab) if ctlab else [], "pairs": pairs(clab, ctlab)}
 
     cov = Counter()

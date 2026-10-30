@@ -14,6 +14,8 @@ polling while the census runs. Resumable by id.
                    With TYPESAFE_BASE_URL at a Jevstiller proxy (screen_subs.sh
                    does that), rows its local model decided are tagged
                    "jevstiller/<jev version>/choice-v1" (no Jev credit spent).
+LMS_MODEL picks another LAN model; give it its own --out so its labels do not
+join the production file's.
 """
 import argparse, concurrent.futures as cf, datetime as dt, json, pathlib, sys, threading, time
 from collections import defaultdict
@@ -66,10 +68,11 @@ def main():
     ap.add_argument("--labeler", choices=("gemma", "hybrid"), default="gemma")
     ap.add_argument("--jev-concurrency", type=int, default=8)
     ap.add_argument("--follow", action="store_true")
+    ap.add_argument("--out", help="labels file (default data/out/frontpage/<sub>.labels.jsonl)")
     args = ap.parse_args()
 
     cdir = pathlib.Path("data/census") / args.sub
-    out = pathlib.Path("data/out/frontpage") / f"{args.sub}.labels.jsonl"
+    out = pathlib.Path(args.out or f"data/out/frontpage/{args.sub}.labels.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     done = load_done(out)
     lock, tls = threading.Lock(), threading.local()

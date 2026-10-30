@@ -8,9 +8,9 @@ same from docs/ on GitHub Pages or from disk.
 
 Pages: index.html (scripts/build_site.py), pics_monitor.html
 (scripts/pics_monitor.py), me_irl.html (scripts/me_irl_page.py), memes.html
-(scripts/memes_page.py), honest_audit.html (scripts/build_report.py),
-methodology.html (scripts/build_methodology.py). `python3 scripts/build_site.py`
-rebuilds all six.
+(scripts/memes_page.py), videos.html (scripts/videos_page.py), honest_audit.html
+(scripts/build_report.py), methodology.html (scripts/build_methodology.py).
+`python3 scripts/build_site.py` rebuilds all seven.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ PAGES = [  # (file, nav label)
     ("pics_monitor.html", "r/pics monitor"),
     ("me_irl.html", "r/me_irl"),
     ("memes.html", "r/memes"),
+    ("videos.html", "r/videos"),
     ("honest_audit.html", "Audit"),
     ("methodology.html", "Methodology"),
 ]
