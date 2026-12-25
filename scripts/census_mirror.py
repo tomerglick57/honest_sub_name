@@ -7,6 +7,9 @@ data/census on purpose: the census skips months it already has, and these lack f
 
   python3 scripts/census_mirror.py --out DIR [--months 2024-03 2024-04] -- nfl DIY ...
 
+--extra adds columns, for a deep dive: author, url and link_flair_text are there (who posts, which sites); the marks of
+removed, stickied and moderator posts are not. Give those files a folder of their own: a month already there is skipped.
+
 Checked 2026-12-24 on 98 subs we had, 2023-12, 2024-03 and 2026-02: none of our posts missing, scores and titles equal,
 daily top 10s 98.4-100% the same, political share 0.01 pt apart on average (0.5 at most).
 """
@@ -134,8 +137,10 @@ def main():
     ap.add_argument("subs", nargs="+")
     ap.add_argument("--out", required=True, type=pathlib.Path, help="an existing folder")
     ap.add_argument("--months", nargs="+", default=strided(MONTHS), help="default: all it has")
+    ap.add_argument("--extra", nargs="+", default=[], choices=("author", "url", "link_flair_text", "selftext"), help="more columns")
     ap.add_argument("--workers", type=int, default=2, help="files at a time")
     args = ap.parse_args()
+    COLS.extend(args.extra)
     if not args.out.is_dir():
         ap.error(f"{args.out} is not there")
     for s in args.subs:  # what frontpage_label --follow waits for

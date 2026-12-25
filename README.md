@@ -256,6 +256,7 @@ all of it:
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
 | `docs/videos.html` | `scripts/videos_page.py` | `data/out/deep/videos.json` (`scripts/deep_series.py videos`) |
 | `docs/technology.html` | `scripts/technology_page.py` | `data/out/deep/technology.json` (`scripts/word_filter.py technology`) |
+| `docs/music.html` | `scripts/music_page.py` | `data/out/deep/Music.json` (`scripts/music_series.py`, from the mirror's months) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -314,6 +315,15 @@ SUBS="videos funny" scripts/screen_subs.sh              # other subs from 2023-0
 scripts/screen_nights.sh status                         # the rest of the 76-sub screening; `sort` (nightly) has the 26b sort subs, `run` adds the 31b; new posts go to D: (CENSUS_STORE); while the archive is down, `sort` uses a mirror (scripts/census_mirror.py)
 scripts/label31.sh                     # the 31b labels the political ones on the LAN host, only while that host's own model is switched off; HOST31 (SSH alias) and SWITCH31 (the switch file there) go in local.env
 python3 scripts/build_site.py                           # every page under docs/
+```
+
+The r/Music deep dive, from the mirror's months (authors, links and flair, for it
+and the subs its posters are compared with; about 10 minutes and 0.5 GB):
+
+```bash
+python3 scripts/census_mirror.py --out DIR --extra author url link_flair_text -- Music aww mildlyinteresting AskReddit \
+    politics Conservative democrats Libertarian PoliticalHumor worldpolitics Political_Revolution conspiracy PublicFreakout
+python3 scripts/music_series.py --store DIR && python3 scripts/music_page.py
 ```
 
 The r/me_irl and r/memes deep dives, from images instead of titles (r/memes

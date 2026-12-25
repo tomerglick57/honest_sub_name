@@ -1708,7 +1708,7 @@ counts in the earlier tables were not read this way; take them as rough.
 Reading:
 
 * **r/Music and r/AskReddit moved, and they are general-audience subs** like
-  r/videos. r/Music ran at 2–7% through July 2024, 16–22% from August to
+  r/videos (r/Music has its own entry below). r/Music ran at 2–7% through July 2024, 16–22% from August to
   November 2024, 7–22% until September 2025 and 23–61% since. The political
   titles read are mostly musicians on Trump and ICE, the Kennedy Center and the
   Super Bowl halftime show. r/AskReddit stayed at 2–6% through 2024, jumped to 33% in
@@ -1814,3 +1814,86 @@ little more widely there (0 of 140, 1 of 354, 5 of 1,300).
 as is any rule on something other than the title or site. A hold approved after the
 36 hours counts as held. The data says what was held, not why or by whom. There are no
 comment or crowd series, unlike the other deep dives, until the archive returns.
+
+### r/Music in depth (2026-12-25): the articles, the voters and the songs
+
+Batch 5 found r/Music's front page going from 2% political (December 2023) to 61%
+(January 2026). This entry asks what it is made of. Page: `docs/music.html`
+(`scripts/music_series.py`, `scripts/music_page.py`).
+
+**Data.** The archive's service is still down, so the months are the mirror's
+(open-index/arctic, 2023-12 to 2026-02), read again with three more columns, author,
+link and flair (`scripts/census_mirror.py --extra`): 396,454 posts. The mirror has
+no marks for removed, pinned or moderators' posts and no comment texts were read, so
+the page has no moderation or comment sections. Scores for 1–5 January 2024 were
+recorded too early (top posts at 2–42 points on three of those days).
+
+**Measures.** The front page is the site's (ten highest-scoring posts of each UTC
+day), with batch 5's gemma-4-31b labels. The kind of post comes from the link alone:
+a thread has none, a song goes to a music or video host, an article to any other
+site. "Political word" is a fixed list of words for politicians, parties and ICE; it
+needs no model, so every submission is counted the same way. On the front page, 1,056
+titles matched it and the labeler called 1,027 of them political, out of 1,472; of 50
+submitted articles it picked, read by eye, 46 were political. Its first version
+counted "trumpet", "FIFA President" and "Library of Congress"; those are out.
+
+| period | front page political | random submissions political (26b) | front page: articles / threads / songs | political among those articles | articles with a political word that reached the front page | other articles that did |
+|---|---|---|---|---|---|---|
+| 2023-12 to 2024-07 | 111 of 2,440 (4.5%) | 13 of 800 | 36% / 50% / 13% | 10% | 23 of 83 | 864 of 5,629 |
+| 2024-08 to 2024-11 | 239 of 1,220 (19.6%) | 7 of 400 | 82% / 10% / 7% | 21% | 163 of 339 | 838 of 6,167 |
+| 2024-12 to 2025-09 | 508 of 3,040 (16.7%) | 31 of 1,000 | 73% / 15% / 12% | 20% | 326 of 690 | 1,892 of 13,577 |
+| 2025-10 to 2026-02 | 614 of 1,510 (40.7%) | 22 of 500 | 82% / 10% / 9% | 47% | 492 of 979 | 740 of 7,028 |
+
+**Labels, read by eye.** 170 labels, seeded, read once by one reader who could see the
+label. Of 60 called political: 53 political, 6 postings of protest songs, 1 borderline.
+Of 110 called not political (December 2024 on): 2 political, 2 postings of a protest
+song that the labeler calls political elsewhere. A second set, 120 political titles
+since August 2024, was sorted by subject: 63 against Trump, ICE or the right or for
+Harris, 31 about what that side did or said, 10 on tickets, tax and the law, 7 protest
+songs, 9 other. The random submissions carry the 26b sorter's labels; on the front page
+it agrees with the 31b on political or not for 97.0% of 8,210 titles.
+
+**A blind spot of title labels.** On 10 September 2025, the day Charlie Kirk was shot,
+nine of the ten front-page posts were songs, all posted that evening; on the 11th, all
+ten were. Their titles read as comments on the killing ("Ironic", "Protect Ya Neck",
+"Hey Man, Nice Shot"), but the labeler called 15 of the 19 not political, rightly for a
+title read on its own. Counting all 19 would move September 2025 from 21% to 26%. Any
+sub where songs, images or quotes are posted as comments has the same hole.
+
+**Posters.** The crowd measure of the other deep dives samples 400 posters a half-year.
+The mirror allows all of them: the share of a sub's posters who also posted in one of
+the nine political subs in the same half-year. For r/aww the two methods agree (samples:
+2.0%, 1.5%, 3.0%, 1.5% for 2024H1 to 2025H2).
+
+| half-year | r/Music posters | r/aww | r/mildlyinteresting | r/Music front page, not political | front page, political | front page by its ten busiest accounts |
+|---|---|---|---|---|---|---|
+| 2023H2 (1 mo.) | 1.6% of 7,658 | 2.1% of 6,594 | 1.7% of 6,635 | 5.1% of 255 | 28.6% of 7 | 14% |
+| 2024H1 | 2.9% of 40,460 | 2.2% of 36,789 | 2.9% of 37,593 | 10.5% of 1,196 | 47.5% of 61 | 12% |
+| 2024H2 | 4.6% of 36,832 | 2.2% of 41,784 | 4.2% of 40,067 | 24.6% of 605 | 45.4% of 141 | 33% |
+| 2025H1 | 4.0% of 40,428 | 2.6% of 30,217 | 4.0% of 36,068 | 20.4% of 624 | 40.0% of 125 | 33% |
+| 2025H2 | 3.4% of 40,203 | 2.1% of 25,525 | 3.2% of 33,496 | 23.4% of 534 | 45.0% of 151 | 33% |
+| 2026H1 (2 mo.) | 3.6% of 12,836 | 2.0% of 7,845 | 2.4% of 11,809 | 24.0% of 154 | 37.4% of 91 | 44% |
+
+**Publishers' accounts.** An article counts as posted by the publisher when the account
+carries the name of the site it links to (letters and digits only, "the" dropped). By
+half-year from 2024H1: 26 of 689 front-page articles (4%), 230 of 1,381 front-page articles (17%), 309 of 1,278 front-page articles (24%), 359 of 1,457 front-page articles (25%), 142 of 488 front-page articles (29%). All 39 account and site pairs were read: 38 are a news
+or trade publisher's name, one a small site's. Who runs the accounts can't be checked, so
+the page says "named after the site".
+
+Reading:
+
+* **Two moves, one on top of the other.** From early 2024 to September 2024 the front
+  page went from threads to links to articles; the number of threads sent in did not
+  fall, their scores did. Then the articles became political. Publishers posting their
+  own stories are part of the first move; the data has no reason for the rest. A change in how Reddit ranks or shows posts would look the same
+  as a change in what voters like.
+* **The politics is about musicians.** 119 of the 120 titles read name one, or a song, a
+  venue or the music business. So this is not a sub drifting off its subject, and a
+  topic filter that keeps "music" would keep nearly all of it.
+* **The crowd did not change; the accounts that reach the front page did.** All posters
+  are as active in political subs as r/mildlyinteresting's. The front page is a small,
+  busy group, and co-activity rises with how much an account posts, so compare the last
+  three columns with each other and not with the first three.
+* **Not known:** whether moderators remove politics here or have a rule on it, and what
+  happened after February 2026. Both wait for the archive.
+* **Not reported:** left and right shares, for the reason under "Sides, read by eye".
