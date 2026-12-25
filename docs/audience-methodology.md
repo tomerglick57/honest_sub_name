@@ -1714,7 +1714,8 @@ Reading:
   Super Bowl halftime show. r/AskReddit stayed at 2–6% through 2024, jumped to 33% in
   February 2025, the first full month of Trump's term, and has moved between 6%
   and 38% since. The count of titles naming Trump rises with both. Whether a
-  rule, the posters or the voters changed has not been looked at.
+  rule, the posters or the voters changed has not been looked at here; r/Music has its own
+  entry, and the overview entry looks at r/AskReddit.
 * **The news subs** were political already. r/news went from 31–47% a month
   before 2025 to 51–83% since; r/europe from 63% in 2023 to 77% in 2025 and has
   stayed there through October 2026.
@@ -1897,3 +1898,106 @@ Reading:
 * **Not known:** whether moderators remove politics here or have a rule on it, and what
   happened after February 2026. Both wait for the archive.
 * **Not reported:** left and right shares, for the reason under "Sides, read by eye".
+
+### Overview of every screened sub (2026-12-25): who moved, when, and by which door
+
+Page: `docs/overview.html` (`scripts/overview_series.py`, `scripts/overview_page.py`). No new
+labels: the screening's monthly series, r/pics' own, and the 26b's sorting labels for the
+15 subs only sorted so far.
+
+**Comparison.** December–February 2023–24 against December–February 2025–26, because
+it is the only season all 125 subs have twice (the mirror's 28 run 2023-12 to 2026-02).
+"Rose" = ten points or more, a round number chosen with the changes in view, not
+registered beforehand. The ten subs about politics, the news or a country are kept apart, as on
+the r/pics page. r/me_irl is not among the 125 (its titles say nothing); its image series is
+shown beside them.
+
+**Result.** 115 subs: 62 under 4% in every calendar year (15 of them provisional), 14 rose, 39
+in between. The 14 carry 77% of the summed change. Averages over the three winters: the 14
+12.5% / 32.8% / 40.4%; the other 101 4.0% / 5.5% / 5.2%. At 5 points 21 subs
+would count, at 15 points 11.
+
+| sub | 2023–24 | 2024–25 | 2025–26 | change in points (95%) | March–August 2023 → 2026 |
+|---|---|---|---|---|---|
+| videos | 7.5% | 17.7% | 74.1% | +66.6 (61.9–71.1) | 6.6% → 80.1% |
+| pics | 14.9% | 49.9% | 47.4% | +32.5 (26.6–37.9) | 12.7% → 37.7% |
+| Music | 2.4% | 13.6% | 46.6% | +44.1 (38.9–49.2) | – |
+| technology | 18.9% | 47.8% | 30.2% | +11.3 (6.2–16.2) | 21.5% → 26.6% |
+| AskReddit | 2.9% | 15.3% | 24.6% | +21.7 (17.4–26.5) | – |
+| stocks | 5.3% | 11.1% | 16.2% | +10.9 (7.2–14.7) | 6.9% → 15.6% |
+| nottheonion | 31.6% | 46.3% | 53.9% | +22.2 (16.9–27.8) | 34.9% → 42.6% |
+| PublicFreakout | 16.4% | 41.6% | 51.8% | +35.4 (29.3–41.1) | 18.6% → 46.2% |
+| therewasanattempt | 11.6% | 30.6% | 47.1% | +35.5 (31.0–39.3) | 5.2% → 42.8% |
+| clevercomebacks | 12.5% | 37.7% | 41.2% | +28.7 (24.5–32.9) | 11.6% → 46.4% |
+| facepalm | 17.1% | 42.3% | 38.2% | +21.1 (16.4–25.4) | 14.0% → 31.4% |
+| AdviceAnimals | 10.4% | 45.9% | 35.6% | +25.2 (20.4–29.9) | 10.2% → 32.7% |
+| MurderedByWords | 11.6% | 35.4% | 33.8% | +22.2 (18.0–26.4) | 12.9% → 33.9% |
+| ThatsInsane | 11.3% | 24.3% | 24.4% | +13.1 (8.4–17.6) | 13.1% → 25.0% |
+
+Ranges resample whole days (1,000 draws). r/stocks, r/technology and r/ThatsInsane reach
+below ten; r/TwoXChromosomes (+9.3, 6.0–12.5) and r/photoshopbattles (+9.3, 5.5–13.4)
+reach above it. Outside the comparison, r/SipsTea went from 3.2% to 14.3% after the last winter
+(March–August 2026) and r/me_irl, by its images, from 1.1% to 14.7%, then 20.8%. Of the ten
+political subs, r/news (+26.7), r/europe (+14.7) and r/Conservative (+11.7) rose and r/Israel fell (−15.4).
+
+**Which door.** Two measures without a model, on titles with a "political word" (the
+r/Music entry's list): their share of all submissions, and their *odds*, the rate at
+which they make the day's top ten over the rate of all other titles. A removed post cannot make
+it, so the odds hold the moderators' work as well as the voters'. The last columns give the
+share removed by moderators, political/other, in per cent; compare them within a winter only
+(the archive's capture of removals has changed over time).
+
+| sub | share of submissions | odds 2023–24 (95%) | odds 2025–26 (95%) | removed 2023–24 | removed 2025–26 |
+|---|---|---|---|---|---|
+| videos | 0.9% → 11.2% | 0 of 273 | 6.02 (5.35–6.78) | 86/42 | 13/24 |
+| pics | 1.3% → 5.5% | 3.52 (2.60–4.78) | 4.83 (4.16–5.62) | 17/14 | 55/50 |
+| Music | 0.2% → 2.5% | 3.68 (1.89–7.20) | 24.99 (22.20–28.12) | – | – |
+| technology | 3.5% → 8.6% | 2.03 (1.60–2.57) | 1.00 (0.80–1.25) | 18/38 | 9/23 |
+| AskReddit | 1.2% → 3.0% | 0.76 (0.38–1.52) | 4.60 (3.78–5.60) | – | – |
+| stocks | 0.6% → 2.3% | 2.49 (1.54–4.01) | 3.96 (3.25–4.82) | 31/62 | 41/60 |
+| nottheonion | 13.9% → 29.3% | 0.54 (0.43–0.68) | 0.57 (0.48–0.66) | 40/33 | 35/32 |
+| PublicFreakout | 8.5% → 20.3% | 0.75 (0.58–0.96) | 1.80 (1.59–2.04) | 20/29 | 5/14 |
+| therewasanattempt | 5.9% → 11.6% | 0.56 (0.39–0.79) | 1.55 (1.33–1.80) | 34/33 | 16/15 |
+| clevercomebacks | 1.5% → 11.4% | 1.20 (0.81–1.79) | 1.17 (1.00–1.37) | 27/39 | 4/7 |
+| facepalm | 4.8% → 15.3% | 0.22 (0.12–0.41) | 1.32 (1.19–1.47) | 41/15 | 39/58 |
+| AdviceAnimals | 1.9% → 9.8% | 1.73 (1.45–2.05) | 1.24 (1.09–1.42) | 18/43 | 6/14 |
+| MurderedByWords | 1.7% → 10.3% | 0.92 (0.62–1.37) | 0.94 (0.76–1.15) | 9/28 | 2/6 |
+| ThatsInsane | 4.0% → 7.2% | 0.24 (0.13–0.45) | 0.64 (0.50–0.82) | 58/18 | 42/12 |
+
+* **The odds rose** on r/videos (rule paused), r/facepalm (below), r/AskReddit, r/Music,
+  r/PublicFreakout, r/therewasanattempt and r/ThatsInsane. On r/PublicFreakout and
+  r/therewasanattempt moderators removed political titles no more often than others in all three winters, so the
+  removals do not explain it.
+* **The odds did not move** by more than chance on r/clevercomebacks, r/MurderedByWords,
+  r/nottheonion, r/pics and r/stocks; for the first two the first winter has only 16 and 14
+  such front-page titles, so a moderate change would be missed. They fell on
+  r/AdviceAnimals and, with the word list, r/technology.
+* **More was sent in** on all 14. Among the other subs with at least 30 such titles in the first winter the
+  share grew on 35 of 54 (median 1.43×).
+* **r/facepalm: a second gate.** Moderators removed 373 of 809 titles with a
+  political word against 542 of 4,439 others from 1 January to 5 February 2025, and 122 of 1,352 against
+  450 of 5,662 from 6 February to 31 March; by month the first figure is 41–59% through
+  2024 (32% in December 2023) and 5–8% from March to August 2025. The date was read off the daily counts.
+  On 7 February the moderators asked "We're considering banning political content. What do you
+  think?" (score 0, 42% upvoted, 134 comments); the archive keeps only the start of the text, and
+  no later moderators' post in the census reports a decision. The front page was at
+  39–40% from November 2024 to January 2025, before the change, and 45–51% from March to August. From
+  November 2025 (a new rule against bots) the sub is down to a few hundred posts a month.
+* **r/AskReddit: the odds, from the inauguration.** Of questions with a political word,
+  0.14% reached the front page through December 2024 against 0.19% of others; from February 2025 0.87%
+  against 0.20%. By week: at most 0.38% before 20 January 2025, 0.47% in that week, 0.74–1.02% in the five after.
+  The mirror has no removal marks, so voters, moderators and Reddit's ranking cannot be told
+  apart. This answers part of what batch 5 left open.
+
+**Checks.** A second script with its own reader, top ten and label reading recounted all
+569 sub-windows: 0 differences. (Its first run broke ties differently and differed on 251; the
+rule, comments then id, is in `honest_sub/frontpage.py`.) Leaving out 1–5 January 2024, when the archive recorded scores
+too early, gives the same 14 subs; no change moves by more than 1.2 points. Of 8,045 front-page
+titles with a political word, the labeler calls 94% political.
+
+**Limits.** Subs were picked over several rounds for size and enough daily posts, not drawn
+from a ranking, and subs political by charter were mostly left out: the counts describe this
+set, not Reddit. Titles miss politics in images and songs (r/memes 3.1% by title, 8.8% by
+image in the last winter). The word list sees only names, so it says least on subs of
+screenshots. For the 10 risers without a page of their own, only these counts and the moderators'
+posts were read.

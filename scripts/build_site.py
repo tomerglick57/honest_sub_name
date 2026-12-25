@@ -61,6 +61,8 @@ def build_index():
 <p class="lede">What a subreddit actually is, measured from every post it ever had: its content, its moderation, and what its voters put on top.</p>
 {figs}
 <ul class="pages">
+<li><a class="t" href="overview.html">Which big subs turned political</a>
+<p>125 large subs side by side: most never turned political, fourteen did. When each one moved, and why, where we know it.</p></li>
 <li><a class="t" href="pics_monitor.html">The r/pics Contact Sheet</a>
 <p>A monitor of the political share of r/pics’ front page since 2008: who posts it, who votes it up, what the moderators remove, what the comments say{compare}.</p></li>
 <li><a class="t" href="me_irl.html">r/me_irl, in depth</a>
@@ -92,7 +94,7 @@ def main():
     if a.index:
         return
     for s in ("scripts/pics_monitor.py", "scripts/me_irl_page.py", "scripts/memes_page.py", "scripts/videos_page.py",
-              "scripts/technology_page.py", "scripts/music_page.py",
+              "scripts/technology_page.py", "scripts/music_page.py", "scripts/overview_page.py",
               "scripts/build_report.py", "scripts/build_methodology.py"):
         r = subprocess.run([sys.executable, s], cwd=ROOT, capture_output=True, text=True)
         print(("ok  " if r.returncode == 0 else "FAIL") + f" {s}: {(r.stdout or r.stderr).strip().splitlines()[-1][:110]}")

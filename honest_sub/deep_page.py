@@ -88,11 +88,11 @@ document.querySelectorAll('.chart[data-key]').forEach(box => {
 """
 
 
-def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300, right=150):
+def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300, right=150, tick=0):
     """series: [{name, color (css var), values: [float|None] aligned to months,
     dash (optional)}];
     events: [(YYYY-MM-DD, number)], drawn as numbered hairlines; right: room
-    for the end labels."""
+    for the end labels; tick: decimals on the axis."""
     W, L, R, T, B = 720, 46, right, 26, 30
     dx = (W - L - R) / (len(months) - 1)
     y = lambda v: T + (h - T - B) * (1 - v / ymax)
@@ -100,7 +100,7 @@ def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300, rig
     v = 0.0
     while v <= ymax + 1e-9:
         parts.append(f'<line class="gl" x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
-                     f'<text class="tk" x="{L - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{100 * v:.0f}%</text>')
+                     f'<text class="tk" x="{L - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{100 * v:.{tick}f}%</text>')
         v += ystep
     parts.append(f'<line class="ax" x1="{L}" x2="{W - R}" y1="{y(0):.1f}" y2="{y(0):.1f}"/>')
     for i, m in enumerate(months):

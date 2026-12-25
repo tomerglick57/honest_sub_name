@@ -251,6 +251,7 @@ all of it:
 | page | built by | source |
 |---|---|---|
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
+| `docs/overview.html` | `scripts/overview_page.py` | `data/out/overview.json` (`scripts/overview_series.py`, every screened sub) |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
