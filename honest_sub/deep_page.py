@@ -145,6 +145,41 @@ def line_chart(key, months, series, ymax, ystep, events=(), digits=1, h=300, rig
             + f'<script type="application/json" id="{key}">{blob}</script>')
 
 
+def span_chart(months, groups, events=(), label=110, row=20):
+    """Bars in time: groups [(heading, [(name, [(from, to, open)])])], dates
+    YYYY-MM-DD. An open bar is solid to its last date and pale to the end of
+    the chart: nothing after it shows the period ending. Hover text is each
+    bar's own <title>; the page gives the same dates in a table."""
+    W, R, T = 720, 14, 26
+    dx = (W - label - R) / len(months)
+    x = lambda d: label + dx * (months.index(d[:7]) + (int(d[8:10]) - 1) / 31)
+    parts, y = [], T
+    for head, rows in groups:
+        parts.append(f'<text class="tk" x="0" y="{y + 14}">{esc(head)}</text>')
+        y += row
+        for name, spans in rows:
+            parts.append(f'<line class="gl" x1="{label}" x2="{W - R}" y1="{y + row / 2:.1f}" y2="{y + row / 2:.1f}"/>'
+                         f'<text class="lbl" x="{label - 8}" y="{y + row / 2 + 4:.1f}" text-anchor="end">{esc(name)}</text>')
+            for a, b, is_open in spans:
+                x0, x1 = x(a), max(x(b), x(a) + 3)
+                tip = f'<title>{esc(name)}: {a[:10]} to {"the end of the data; last held title " if is_open else ""}{b[:10]}</title>'
+                if is_open:
+                    parts.append(f'<rect x="{x0:.1f}" y="{y + 4}" width="{W - R - x0:.1f}" height="{row - 8}" rx="3" '
+                                 f'style="fill:var(--s1);opacity:.3">{tip}</rect>')
+                parts.append(f'<rect x="{x0:.1f}" y="{y + 4}" width="{x1 - x0:.1f}" height="{row - 8}" rx="3" style="fill:var(--s1)">{tip}</rect>')
+            y += row
+        y += 6
+    for i, m in enumerate(months):
+        if m.endswith("-01"):
+            parts.append(f'<text class="tk" x="{label + i * dx:.1f}" y="{y + 14}" text-anchor="middle">{m[:4]}</text>')
+    for date, n in events:
+        parts.append(f'<line class="ev" x1="{x(date):.1f}" x2="{x(date):.1f}" y1="{T - 4}" y2="{y}"/>'
+                     f'<text class="evn" x="{x(date):.1f}" y="{T - 8}" text-anchor="middle">{n}</text>')
+    names = ", ".join(n for _, rows in groups for n, _ in rows)
+    return (f'<div class="chart"><svg viewBox="0 0 {W} {y + 22}" role="img" aria-label="Periods on the list: {esc(names)}">'
+            + "".join(parts) + "</svg></div>")
+
+
 def swatch(s):
     """Legend key: a solid line, or dashed for a series drawn dashed (the same
     sub measured another way)."""

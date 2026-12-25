@@ -255,6 +255,7 @@ all of it:
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
 | `docs/videos.html` | `scripts/videos_page.py` | `data/out/deep/videos.json` (`scripts/deep_series.py videos`) |
+| `docs/technology.html` | `scripts/technology_page.py` | `data/out/deep/technology.json` (`scripts/word_filter.py technology`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 

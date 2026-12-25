@@ -69,6 +69,8 @@ def build_index():
 <p>One of Reddit’s largest subs, under a no-politics rule, measured from its images since 2013: how well the rule holds, what got through, and what its moderators did when it didn’t.</p></li>
 <li><a class="t" href="videos.html">r/videos, in depth</a>
 <p>A no-politics rule that held on the front page from at least 2011, read from every title since 2008, and what reached the front page after the moderators paused it in September 2025.</p></li>
+<li><a class="t" href="technology.html">r/technology, in depth</a>
+<p>An unannounced list of title words that get a post held automatically, worked out from what happened to 180,966 posts: “Trump” and “Musk” are on it, and for six weeks so was every word containing “ice”.</p></li>
 <li><a class="t" href="honest_audit.html">The Honest Subreddit Audit</a>
 <p>Every subreddit run through the funnel, with an honest name and description for each, and deep dives where the gap between the name and the content is largest.</p></li>
 <li><a class="t" href="methodology.html">Methodology</a>
@@ -88,6 +90,7 @@ def main():
     if a.index:
         return
     for s in ("scripts/pics_monitor.py", "scripts/me_irl_page.py", "scripts/memes_page.py", "scripts/videos_page.py",
+              "scripts/technology_page.py",
               "scripts/build_report.py", "scripts/build_methodology.py"):
         r = subprocess.run([sys.executable, s], cwd=ROOT, capture_output=True, text=True)
         print(("ok  " if r.returncode == 0 else "FAIL") + f" {s}: {(r.stdout or r.stderr).strip().splitlines()[-1][:110]}")

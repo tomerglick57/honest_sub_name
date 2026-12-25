@@ -42,7 +42,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="me_irl.html">r/me_irl</a><a href="memes.html">r/memes</a><a href="videos.html">r/videos</a><a href="honest_audit.html">Audit</a><a href="methodology.html" aria-current="page">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a><a href="pics_monitor.html">r/pics monitor</a><a href="me_irl.html">r/me_irl</a><a href="memes.html">r/memes</a><a href="videos.html">r/videos</a><a href="technology.html">r/technology</a><a href="honest_audit.html">Audit</a><a href="methodology.html" aria-current="page">Methodology</a><a class="gh" href="https://github.com/tomerglick57/honest_sub_name">Source on GitHub</a></nav>
 <div class="wrap">
 <h1>Audience Signal Methodology</h1>
 <p class="mut">Rendered from <a href="audience-methodology.md">audience-methodology.md</a>, last changed 2026-12-25. Pre-registered metric definitions first, then the execution log in the order things actually happened, failures included.</p>
@@ -88,6 +88,7 @@ h2{padding-top:14px;border-top:1px solid var(--line)}
 <li><a href="#r-videos-in-depth-2026-10-30-titles-on-the-smaller-model">r/videos in depth (2026-10-30): titles, on the smaller model</a></li>
 <li><a href="#sub-screening-batch-4-2026-10-31-to-11-02-47-more-subs">Sub screening, batch 4 (2026-10-31 to 11-02): 47 more subs</a></li>
 <li><a href="#sub-screening-batch-5-2026-12-24-to-12-25-partial-sorted-fir">Sub screening, batch 5 (2026-12-24 to 12-25, partial): sorted first, then labeled</a></li>
+<li><a href="#r-technology-in-depth-2026-12-25-a-word-list-read-from-the-r">r/technology in depth (2026-12-25): a word list, read from the removals</a></li>
 </ul>
 </li>
 </ul>
@@ -3148,7 +3149,8 @@ under 4% in both periods are listed under the chart, not drawn.</p>
   from 32–90 a month to 0–5. That is the whole drop: from January–August 2025 to
   November 2025–August 2026 the political share fell from 48.1% to 27.5%, while
   political titles not naming Trump stayed at 27.5% and 27.2%. No stickied or moderator post in the
-  months read announces it. It is the reverse of r/videos, whose moderators paused their no-politics rule three days
+  months read announces it. (The deep dive below dates it to 14 September and
+  finds “Trump” is one word on a longer list.) It is the reverse of r/videos, whose moderators paused their no-politics rule three days
   later.</li>
 <li>The rest hold their level: subs whose subject touches politics sit at 15–25%
   (r/Documentaries, r/UpliftingNews, r/TwoXChromosomes, r/Futurology,
@@ -3483,6 +3485,167 @@ counts in the earlier tables were not read this way; take them as rough.</p>
 <li><strong>r/nba's rise is one month:</strong> 9% in January 2026, 2.3% at most in any month
   before it.</li>
 </ul>
+<h3 id="r-technology-in-depth-2026-12-25-a-word-list-read-from-the-r">r/technology in depth (2026-12-25): a word list, read from the removals</h3>
+<p>Batch 4 found that titles naming Trump are held automatically on r/technology.
+This entry asks what else is, and since when. Page: <code>docs/technology.html</code>
+(<code>scripts/word_filter.py technology</code>, <code>scripts/technology_page.py</code>). No model is
+used except the screening's labels for the front page's political share.</p>
+<p><strong>Data.</strong> The census of batch 4: 180,966 posts, 2023-01 to 2026-10. The archive's
+<code>removed_by_category</code> reads <code>automod_filtered</code> when AutoModerator held a post and
+no moderator approved it. It is recorded at the archive's second look, 36 hours
+after posting for nearly every post since July 2023. "Stayed up" means the field
+is empty.</p>
+<p><strong>Rule, fixed for all words.</strong> A word's titles are those containing it and no other
+listed word or site. Of these, only posts that stayed up or were held are read, in
+order. A two-state Viterbi path (3% stay up while on the list, 97% while off, 10
+nats per change) gives the periods; ends with fewer than 3 held in ten titles are
+cut back; a period needs 8 held titles. Candidate words came from scanning the
+vocabulary of held titles by period. With the listed words taken out, the scan
+left fragments ("belongs", "investigates", "cryptography"), which led to the letter
+test below. With those out too (<code>--scan</code>), only "rogan" is left (6 of 10 titles held
+in January–September 2025), and since July 2026 the filter held 2 of 13,572 posts
+that the list does not explain.</p>
+<p><strong>An artifact, caught before publishing.</strong> The first run dated the list's start to
+10 July 2023. Other subs show the same jump in the same days: r/todayilearned's
+automatically held share goes from 0.8% (6–10 July) to 9.8% (11–15 July),
+r/Futurology's from 2.3% to 8.4%. So the archive began recording holds then, and
+words already held have no known start. Nothing is dated before 11 July 2023, and a
+sentence saying Musk titles were removed by hand before that was taken out. The
+2024 gap in the list is not such an artifact: the second look covers February and
+April 2024 in full, the other subs' held shares do not move, and most Musk titles
+stayed up on both sides of March, the month without a second look.</p>
+<p><strong>Results</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>word</th>
+<th>on the list</th>
+<th>stayed up while on</th>
+<th>stayed up while off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Musk, Elon</td>
+<td>to 2024-01-23; from 2024-05-12</td>
+<td>25 of 3,432</td>
+<td>206 of 275</td>
+</tr>
+<tr>
+<td>Trump</td>
+<td>to 2024-02-03; from 2025-09-14</td>
+<td>6 of 1,107</td>
+<td>1,590 of 1,797</td>
+</tr>
+<tr>
+<td>Biden</td>
+<td>to 2024-02-07</td>
+<td>1 of 90</td>
+<td>180 of 205</td>
+</tr>
+<tr>
+<td>Russia</td>
+<td>to 2024-02-05</td>
+<td>1 of 109</td>
+<td>660 of 776</td>
+</tr>
+<tr>
+<td>Zuckerberg</td>
+<td>to 2024-01-22</td>
+<td>0 of 42</td>
+<td>337 of 426</td>
+</tr>
+<tr>
+<td>Twitter</td>
+<td>to 2024-01-23; from 2024-05-14</td>
+<td>4 of 464</td>
+<td>23 of 42</td>
+</tr>
+<tr>
+<td>crypto</td>
+<td>to 2024-01-19; from 2024-05-16</td>
+<td>4 of 685</td>
+<td>26 of 59</td>
+</tr>
+<tr>
+<td>Bluesky</td>
+<td>from 2024-11-25</td>
+<td>1 of 222</td>
+<td>79 of 90</td>
+</tr>
+<tr>
+<td>Kirk</td>
+<td>from 2025-09-14</td>
+<td>0 of 60</td>
+<td>24 of 27</td>
+</tr>
+<tr>
+<td>Israel</td>
+<td>from 2025-11-07</td>
+<td>1 of 147</td>
+<td>344 of 438</td>
+</tr>
+<tr>
+<td>ICE</td>
+<td>2026-02-01 to 03-11</td>
+<td>0 of 102</td>
+<td>302 of 365</td>
+</tr>
+<tr>
+<td>Epstein</td>
+<td>from 2026-02-01</td>
+<td>0 of 49</td>
+<td>41 of 55</td>
+</tr>
+<tr>
+<td>Gates</td>
+<td>from 2026-02-22</td>
+<td>0 of 44</td>
+<td>76 of 97</td>
+</tr>
+<tr>
+<td>want</td>
+<td>whole period</td>
+<td>5 of 1,277</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>Also Ukraine, GOP, Nazi and Spotify (to winter 2023–24), Hegseth (from 2025-09-30),
+Bitcoin, metaverse, NFT, and the sites electrek.co and bgr.com. Never on it: White
+House, Congress, Republican, Democrat, Vance, DOGE, tariffs, China, Tesla, OpenAI,
+Palantir, Kimmel (0–4 held each; China 13 of 5,048, OpenAI 6 of 3,370).</p>
+<ul>
+<li><strong>The list accounts for nearly all of it.</strong> Since 2025-09-15, 2,844 of the 2,876
+  held posts match the list. Of the 4,022 posts matching it, 15 stayed up; of the other
+  44,728, 31,306 (70%) did and 32 were held. The words were chosen from the same
+  posts, so this describes the filter; it is not a test of it. The letters are closer
+  to a test.</li>
+<li><strong>It matches letters inside words.</strong> With "elon" only inside a longer word
+  (belongs, felony, Barcelona, SentinelOne), 0 of 128 titles stayed up while Musk was on
+  the list. "ice" (price, device, police, office): 1 of 351 from 2026-02-01 to 03-15,
+  against 126 of 212 in January. "gates" (investigates): 0 of 23. "want" is the
+  exception, an exact word: 80% of titles with "wants" stayed up.</li>
+<li><strong>Front page.</strong> Titles naming Musk: 68 of 900 in February–April 2024, off the list;
+  76 of 8,800 since June 2024, of which 12 stayed up. Naming Trump: 501 of 2,430 in
+  January–August 2025, 9 of 3,040 in November 2025–August 2026. Political share 48.1%
+  to 27.5%; political without his name 27.5% to 27.2%.</li>
+<li><strong>Writing around it.</strong> Of posts that stayed up with "trump" in the link and not in
+  the title, 2 of 210 said "president" in January–August 2025 and 152 of 324 since
+  2025-09-15. "El0n Msk had more extensive ties to Epstein…" scored 63,655.</li>
+<li><strong>No explanation found.</strong> None of the 21 stickied or moderator-marked posts mentions
+  it. The rules page and the moderators' comments could not be read (Reddit refused
+  the request, the archive's service is down). In April 2014 the Daily Dot reported a
+  similar list on the same sub, and Reddit removed it from the default subs on 17 April.</li>
+</ul>
+<p><strong>Checks.</strong> A second script with its own reader and word matching, sharing no code
+with the first, reproduced the counts for Trump, Musk, the list since September 2025,
+"elon", "gates", "want" and the front page. "elon", "ice" and "want" were matched a
+little more widely there (0 of 140, 1 of 354, 5 of 1,300).</p>
+<p><strong>Limits.</strong> It is a reconstruction. A listed word that is rare in titles is invisible,
+as is any rule on something other than the title or site. A hold approved after the
+36 hours counts as held. The data says what was held, not why or by whom. There are no
+comment or crowd series, unlike the other deep dives, until the archive returns.</p>
 </div>
 </body>
 </html>
