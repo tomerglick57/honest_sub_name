@@ -12,7 +12,8 @@ for, on titles with a political word (music_series.is_politics):
   reach  their rate of making the day's top ten, over the other titles' rate;
          a removed post cannot make it, so removals lower it
 and, where the census has them, how many of each kind moderators removed.
-r/facepalm gets the same count by day around the day it changed.
+r/facepalm gets the same count by day around the day it changed, and r/SipsTea a
+before-and-after around the week its written rule changed (rule_change).
 
 Usage: nice python3 scripts/overview_series.py
 """
@@ -36,6 +37,9 @@ WINDOWS = WINTERS | SPRINGS
 QUIET, RISE = 0.04, 0.10
 MONTHLY = ["AskReddit", "facepalm"]          # month by month in the page's charts
 GATE = ("facepalm", "2025-01-01", "2025-02-06", "2025-03-31")  # first day, the change (read off the daily counts), last day
+# r/SipsTea: the first Monday after its no-politics rule was replaced (archived copies of 15 February and 1 March
+# 2026), six months on each side, and the full months since every new post waits for a moderator (19 June 2026)
+RULE = {"sub": "SipsTea", "change": "2026-03-02", "before": ("2025-09", "2026-02"), "after": ("2026-03", "2026-08"), "queue": ("2026-07", "2026-09")}
 IMAGES = ["me_irl", "memes"]                 # measured from their images (scripts/deep_series.py)
 # every alternative of music_series.POLITICS contains one of these; the check is ~8x cheaper than the pattern
 STEMS = ("trump", "maga", "harris", "kamala", "biden", "white house", "vance", "kennedy cent", "republican", "democrat", "gop", "elon", "musk",
@@ -72,6 +76,34 @@ def gate_days():
             w = "w" if political_word(p["title"]) else "o"
             c[w] += 1; c["mod_" + w] += str(p.get("removed_by_category")) == "moderator"
     return {"sub": sub, "first": first, "change": change, "last": last, **{k: dict(v) for k, v in out.items()}}
+
+
+def rule_change():
+    lab = labels(pathlib.Path(f"data/out/frontpage/{RULE['sub']}.labels.jsonl"))
+    out, front, weeks = {k: Counter() for k in ("before", "after", "queue")}, {"before": [], "after": []}, {}
+    for f in sorted(pathlib.Path("data/census", RULE["sub"]).glob("*.zst")):
+        m = f.name[:7]
+        if m < RULE["before"][0]:
+            continue
+        ps = list(read_posts(f))
+        top = [p for day in top_of_days(ps, 10).values() for p in day]
+        for p in top:
+            p["pol"] = lab[p["id"]] != "O"
+            k = day_of(p) - dt.timedelta(days=day_of(p).weekday())
+            w = weeks.setdefault(k.isoformat(), [0, 0]); w[0] += p["pol"]; w[1] += 1
+        for k, c in out.items():
+            if not RULE[k][0] <= m <= RULE[k][1]:
+                continue
+            for p in ps:
+                w = "w" if political_word(p["title"]) else "o"
+                c[w] += 1; c["k_" + w] += (p.get("score") or 0) >= 1000; c["held_" + w] += str(p.get("removed_by_category")) == "automod_filtered"
+            c["fp"] += len(top); c["fp_pol"] += sum(p["pol"] for p in top)
+            if k in front:
+                front[k] += [p for p in top if p.get("author") not in (None, "", "[deleted]")]
+    both = set.intersection(*({p["author"] for p in front[k]} for k in front))  # on the front page in both halves; only counts are kept
+    same = {k: [sum(p["pol"] for p in front[k] if p["author"] in both), sum(p["author"] in both for p in front[k])] for k in front}
+    return RULE | {"counts": {k: dict(c) for k, c in out.items()}, "accounts": len(both), "same_accounts": same,
+                   "weeks": {k: v for k, v in sorted(weeks.items()) if v[1] == 70}}
 
 
 def sorted_months(sub):
@@ -147,7 +179,7 @@ def main():
         images[sub] = {"months": {m["month"]: m["fp_share"] for m in ms}, **{k: pool([m | {"fp_pol": m["fp_share"] * m["fp_n"]} for m in ms], a, b) for k, (a, b) in WINDOWS.items()}}
     OUT.write_text(json.dumps({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
                                "winters": WINTERS, "springs": SPRINGS, "rows": rows, "monthly": monthly,
-                               "gate": gate_days(), "images": images}, ensure_ascii=False))
+                               "gate": gate_days(), "rule": rule_change(), "images": images}, ensure_ascii=False))
     print(f"{len(rows)} subs, {len(jobs)} months of posts, {sum(r['rose'] for r in rows if r['kind'] != 'topical')} rose -> {OUT}")
 
 

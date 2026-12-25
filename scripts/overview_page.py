@@ -38,6 +38,11 @@ STEPS = [(0, .12), (.05, .22), (.10, .35), (.20, .52), (.40, .75), (.60, 1)]
 EVENTS = [("2024-07-13", "Trump is shot at a rally in Pennsylvania; eight days later Biden drops out"), ("2024-11-05", "the election"),
           ("2025-01-20", "Trump’s inauguration"), ("2025-09-10", "Charlie Kirk is shot dead")]
 
+# r/SipsTea's politics rule as its page showed it, from the Internet Archive's copies: day, time stamp, the rule's text
+SIPS_RULE = [("15 February 2026", "20260215175411", "No Politics. Political posts and comments are not allowed on this subreddit."),
+             ("1 March 2026", "20260301015326", "Non-Funny Political Posts. All political posts must have a funny or lighthearted aspect to them, no combat footage or posts that push a political statement or agenda please."),
+             ("9 June 2026", "20260609004819", "Political Posts Limit. Political posts may be limited by mods, no combat footage or posts that push a serious political statement or agenda please.")]
+
 
 def scatter(rows):
     W, H, L, B, T, R = 720, 560, 50, 46, 14, 14
@@ -207,6 +212,23 @@ def main():
     assert f"{100 * near[0]['change']:.1f}" == f"{100 * near[1]['change']:.1f}" and 4.5 < sent(R["AdviceAnimals"], "w26") / sent(R["AdviceAnimals"], "w24") < 5.5
     fell_, sips, irl, mem = -100 * fell["change"], R["SipsTea"], imgs["me_irl"], imgs["memes"]
 
+    # r/SipsTea around the change of its rule
+    ru = d["rule"]; rc = ru["counts"]
+    wk = {k: [v[0] for w, v in ru["weeks"].items() if (w < ru["change"]) == (k == "before")] for k in ("before", "after")}
+    r_sent = lambda k: rc[k]["w"] / (rc[k]["w"] + rc[k]["o"])
+    r_k = lambda k, w: rc[k]["k_" + w] / rc[k][w]
+    r_held = lambda w: rc["queue"]["held_" + w] / rc["queue"][w]
+    r_same = lambda k: ru["same_accounts"][k][0] / ru["same_accounts"][k][1]
+    r_months = lambda r, k: [r["months"].get(m) for m in ("%d-%02d" % (y, n) for y in (2025, 2026) for n in range(1, 13)) if ru[k][0] <= m <= ru[k][1]]
+    peers = []  # other subs under 10% before, both half-years complete
+    for r in N:
+        a, b = r_months(r, "before"), r_months(r, "after")
+        if r["sub"] != ru["sub"] and None not in a + b and statistics.mean(a) < 0.10:
+            peers.append(statistics.mean(b) - statistics.mean(a))
+    assert max(wk["before"]) <= 5 and min(wk["after"]) >= 4 and statistics.mean(wk["after"]) > 9 and max(peers) < 0.05 and abs(r_k("after", "w") - r_k("after", "o")) < 0.005
+    t_rule = table(["archived copy", "the rule on politics"],
+                   [[f'<a href="https://web.archive.org/web/{ts}/https://www.reddit.com/r/SipsTea/">{day}</a>', esc(text)] for day, ts, text in SIPS_RULE])
+
     content = f"""<title>Which subs turned political</title>
 <style>{CSS}{CSS_X}</style>
 <div class="wrap">
@@ -236,7 +258,7 @@ def main():
 </div>
 <div class="wrap">
 <p><b>The reaction subs turned together, during the 2024 campaign and the inauguration.</b> They averaged {pc(mean(rea, "w24"))} in the first winter, {pc(mean(rea, "w25"))} in the second and {pc(mean(rea, "w26"))} in the third; {"all" if len(early) == len(rea) else word(len(early))} {word(len(rea)) if len(early) == len(rea) else ""} had made at least half of their rise by the second. r/pics moved with them. The other general subs each have their own date.</p>
-<p><b>Two more rose outside this comparison.</b> r/SipsTea was at {pc(sips["w26"]["share"])} in the last winter and {pc(sips["s26"]["share"])} from March to August 2026; we haven’t looked at why. <a href="me_irl.html">r/me_irl</a>, read from its images, went from {pc(irl["w24"]["share"])} to {pc(irl["w26"]["share"])}, and to {pc(irl["s26"]["share"])} in the same spring and summer.</p>
+<p><b>Two more rose outside this comparison.</b> r/SipsTea was at {pc(sips["w26"]["share"])} in the last winter and {pc(sips["s26"]["share"])} from March to August 2026, after its moderators dropped a no-politics rule (<a href="#sipstea">below</a>). <a href="me_irl.html">r/me_irl</a>, read from its images, went from {pc(irl["w24"]["share"])} to {pc(irl["w26"]["share"])}, and to {pc(irl["s26"]["share"])} in the same spring and summer.</p>
 
 <h2>Why, where we know it</h2>
 <p>There is no single cause. In the subs we looked into we found four kinds of change, sometimes more than one at once.</p>
@@ -255,6 +277,11 @@ def main():
 <details><summary>Table: r/facepalm by month</summary>{t_fac}</details>
 </div>
 <div class="wrap">
+<p id="sipstea"><b>On r/SipsTea the rule itself was rewritten.</b> It is a sub for memes and funny clips, and until February 2026 politics was banned. Copies of its page in the Internet Archive show the change:</p>
+{t_rule}
+<p>The last copy we read, from 24 December 2026, still has the third wording. The front page changed right after the rule. From September to February it had {min(wk["before"])} to {max(wk["before"])} political posts a week out of 70; from the week of 2 March to the end of September it had {min(wk["after"])} to {max(wk["after"])}, about {statistics.mean(wk["after"]):.0f} on average. On 26 February a user’s post had already noted that the no-politics rule was taken out, and asked whether the moderators had changed. We found no announcement by the moderators, so we don’t know their reasons.</p>
+<p>More politics was sent in, and it did better. Between the two half-years, titles with a political word went from {pc(r_sent("before"), 1)} to {pc(r_sent("after"), 1)} of all posts. Before, {pc(r_k("before", "w"))} of them passed 1,000 points, against {pc(r_k("before", "o"))} of other posts; after, it was {pc(r_k("after", "w"))} for both. It wasn’t only new people: among the {ru["accounts"]} accounts that made the front page in both half-years, the political part of their posts there went from {pc(r_same("before"))} to {pc(r_same("after"))}. And it wasn’t only the news: of {len(peers)} other subs that were under 10% before, the largest rise over the same months was {100 * max(peers):.0f} points.</p>
+<p>On 19 June the moderators announced that every new post would wait for their approval. The front page stayed at {rng(*(f(R["SipsTea"]["months"][m] for m in ("2026-07", "2026-08", "2026-09")) for f in (min, max)))} political from July to September.</p>
 <h3>2. New people came</h3>
 <p>On <a href="pics_monitor.html">r/pics</a> the change of 2024 came with posters who are active in political subs, and the regulars followed them. Posters like that reached r/videos in 2024 too, but its front page didn’t follow until the rule was paused.</p>
 
@@ -290,12 +317,12 @@ def main():
 <li>Titles miss politics in images and songs. r/memes reads {pc(R["memes"]["w26"]["share"])} by its titles and {pc(mem["w26"]["share"])} by its images, so other image subs may be undercounted too.</li>
 <li>r/videos’ own page was labeled by a smaller model over its whole history and reads a few points lower than here.</li>
 <li>Each winter has its own news. The last one had the killings by federal agents in Minneapolis and the release of the Epstein files.</li>
-<li>For the causes, r/pics, r/videos, r/technology, r/Music, r/memes and r/me_irl have a page of their own. For the rest we checked what was sent in, its odds, removals and moderators’ posts, and nothing deeper.</li>
+<li>For the causes, r/pics, r/videos, r/technology, r/Music, r/memes and r/me_irl have a page of their own, and r/SipsTea’s is told in full above. For the rest we checked what was sent in, its odds, removals and moderators’ posts, and nothing deeper.</li>
 </ul>
 
 <h2>In one line</h2>
 <p class="verdict">Most big subs didn’t turn political. {word(len(rose)).capitalize()} did, and not for one reason.</p>
-<p class="mut">Data: Arctic Shift, partly through the open-index/arctic copy. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}.</p>
+<p class="mut">Data: Arctic Shift, partly through the open-index/arctic copy; r/SipsTea’s rules from the Internet Archive. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}.</p>
 </div>
 <script>{JS}</script>"""
     OUT.write_text(content)

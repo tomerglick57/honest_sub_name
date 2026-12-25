@@ -1937,7 +1937,7 @@ would count, at 15 points 11.
 Ranges resample whole days (1,000 draws). r/stocks, r/technology and r/ThatsInsane reach
 below ten; r/TwoXChromosomes (+9.3, 6.0–12.5) and r/photoshopbattles (+9.3, 5.5–13.4)
 reach above it. Outside the comparison, r/SipsTea went from 3.2% to 14.3% after the last winter
-(March–August 2026) and r/me_irl, by its images, from 1.1% to 14.7%, then 20.8%. Of the ten
+(March–August 2026; next entry) and r/me_irl, by its images, from 1.1% to 14.7%, then 20.8%. Of the ten
 political subs, r/news (+26.7), r/europe (+14.7) and r/Conservative (+11.7) rose and r/Israel fell (−15.4).
 
 **Which door.** Two measures without a model, on titles with a "political word" (the
@@ -2001,3 +2001,59 @@ set, not Reddit. Titles miss politics in images and songs (r/memes 3.1% by title
 image in the last winter). The word list sees only names, so it says least on subs of
 screenshots. For the 10 risers without a page of their own, only these counts and the moderators'
 posts were read.
+
+### r/SipsTea: the no-politics rule was rewritten (2026-12-25)
+
+Told on the overview page (`docs/overview.html#sipstea`), not on a page of its own; counts from
+`rule_change` in `scripts/overview_series.py`. No new labels.
+
+**The rule, from the Internet Archive's copies of the sub's page** (the only layout that shows
+rules; 36 readable copies from 13 July 2025 to 24 December 2026):
+
+| copies | wording |
+|---|---|
+| 2025-07-13 to 2026-02-15 | "No Politics. Political posts and comments are not allowed on this subreddit." |
+| 2026-03-01 | "Non-Funny Political Posts. All political posts must have a funny or lighthearted aspect to them, no combat footage or posts that push a political statement or agenda please." |
+| 2026-03-18 to 03-29 | "Non-Satirical / Non-Meme Political Posts", the same text with "serious political statement" |
+| 2026-06-09 to 12-24 | "Political Posts Limit. Political posts may be limited by mods, no combat footage or posts that push a serious political statement or agenda please." |
+
+The rule was replaced between 15 February and 1 March 2026; a user's post of 26 February already
+says it was taken out. The third wording came between 29 March and 9 June (the copies in between
+show only a verification screen). No moderators' post in the census announces either change.
+
+**The front page.** Political posts a week (of 70): 0–5 from 1 September 2025 to 1 March 2026,
+4–17 (mean 10) from 2 March to 27 September. By half-year:
+
+| | September–February | March–August |
+|---|---|---|
+| front page political | 36 of 1,810 (2.0%) | 263 of 1,840 (14.3%) |
+| titles with a political word, of all sent in | 234 of 34,908 (0.67%) | 1,485 of 46,020 (3.23%) |
+| of those, 1,000 points or more | 12 (5.1%) | 184 (12.4%) |
+| of the other titles | 13.6% | 12.3% |
+| ratio of the two (95%) | 0.38 (0.22–0.66) | 1.01 (0.88–1.16) |
+
+The 1,000-point line is used instead of the front page because only 3 such titles made the front
+page in the first half-year.
+
+**Other explanations.**
+
+* *News.* Of 66 other subs outside politics that were under 10% before and have both half-years, the
+  largest rise is 3.2 points (r/Bitcoin), the median -0.1.
+* *Newcomers.* 70 accounts made the front page in both half-years; 14 of their 504 posts there were
+  political before, 43 of 407 after. After the change the share is the same for accounts first seen
+  since March (158 of 1,086) and for older ones (105 of 754).
+* *Moderators posting it themselves.* Accounts that ever made a post marked as a moderator's have 16
+  of the 263 political front-page posts. Moderators who never made one cannot be seen.
+* *Removals.* Under the old rule 3 of the 234 titles carry a moderator's removal mark (1.3%), against
+  849 of 34,674 others (2.4%). So the marks do not show how the rule was kept: by people not posting, by a
+  filter, or by removals the archive missed.
+
+**The approval queue.** On 19 June 2026 the moderators put every new post in a queue. In the archive's copy 60% of titles
+with a political word (317 of 525) and 56% of others (8,494 of 15,111) from July to September are still held,
+and the front page stays at 13–15%: the queue does not single out politics.
+
+**Checks.** A second script with its own reader, top ten and label reading gives the same
+figures in the first four rows of the table. The word list is the overview's.
+
+**Limits.** The timing and the lack of a rise elsewhere point to the rule; the data cannot show
+who changed it or why. The sub also grew in the same months (4,925 posts in February, 10,195 in April 2026).
