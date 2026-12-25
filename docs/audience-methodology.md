@@ -1088,8 +1088,8 @@ on that same sub-period, the opposite sign: there the fresh labels came from
 politics-dense batches, which is why the per-sub table above reads as a
 screen, not a measurement, for any candidate that leans on new gemma labels.
 
-**Proposed (not yet adopted):** gemma alone for the next subs. It is free,
-reproducible given its batches, and it produced r/pics and 17 of the 48
+**Proposed (adopted 2026-10-31, batch 4 below):** gemma alone for the
+next subs. It is free, reproducible given its batches, and it produced r/pics and 17 of the 48
 screened subs; on whole front pages it lands within 1.7 pp of the Jev
 hybrid's published shares (batch context alone moves them 0.2-0.3 pp). At the
 host's current rate, the 76 subs' daily top 10 from 2023 (~1M titles) is
@@ -1522,3 +1522,204 @@ paused, and the titles naming Trump alone passed the cap's 20% in every month
 since. The crowd did not wait for the pause: posters active in political subs
 arrived in 2024, and the front page did not follow until the rule was
 lifted.
+
+### Sub screening, batch 4 (2026-10-31 to 11-02): 47 more subs
+
+The first 47 of the 76 subs on the audit page that had never been screened. Same
+measure as batches 1–3 (each UTC day's top 10 by final score, from 2023-01), but one
+labeler, gemma alone (`gemma-4-31b-qat`), as proposed on 2026-10-23: 633,377
+front-page titles, every month of every sub complete. Shares below run to August
+2026, like the earlier tables and the r/pics page, which now shows these subs
+and r/europe (next entry).
+
+| sub | 2023 | 2024–Aug 2026 | peak month |
+|---|---|---|---|
+| technology | 20.1% | 33.4% | 62.3% (2025-04) |
+| Documentaries | 29.3% | 24.9% | 38.3% (2024-10) |
+| UpliftingNews | 23.8% | 20.8% | 32.9% (2024-03) |
+| TwoXChromosomes | 15.2% | 18.9% | 36.8% (2025-02) |
+| Futurology | 11.9% | 16.2% | 24.5% (2026-01) |
+| dataisbeautiful | 11.3% | 15.8% | 27.0% (2024-11) |
+| stocks | 6.7% | 15.8% | 66.0% (2025-04) |
+| history | 14.4% | 15.7% | 28.3% (2024-04) |
+| science | 7.5% | 9.8% | 13.6% (2026-05) |
+| IAmA | 5.8% | 8.7% | 15.8% (2024-10) |
+| photoshopbattles | 6.2% | 8.0% | 21.4% (2026-01) |
+| television | 6.8% | 7.4% | 25.0% (2025-09) |
+| books | 6.0% | 7.0% | 11.4% (2026-02) |
+| Bitcoin | 12.5% | 6.9% | 21.3% (2023-05) |
+| explainlikeimfive | 5.6% | 5.5% | 10.7% (2024-11) |
+| sports | 6.1% | 5.4% | 16.4% (2026-02) |
+| gifs | 2.3% | 5.0% | 22.4% (2025-01) |
+| philosophy | 6.2% | 4.8% | 9.0% (2023-01) |
+| *reaction:* WatchPeopleDieInside | 4.3% | 8.7% | 24.2% (2025-03) |
+| *politics or a country:* democrats | 89.7% | 86.0% | 95.5% (2023-07) |
+| *politics or a country:* Palestine | 81.2% | 85.2% | 92.3% (2024-01) |
+| *politics or a country:* Libertarian | 81.8% | 79.1% | 91.2% (2023-01) |
+| *politics or a country:* Israel | 53.9% | 71.5% | 88.4% (2025-08) |
+
+**Under 4% in both periods** (share since 2024, %): Jokes 3.3, gadgets 2.8,
+dadjokes 2.5, InternetIsBeautiful 2.1, ContagiousLaughter 2.0, wholesomememes
+1.8, LifeProTips 0.9, WritingPrompts 0.7, PS5 0.7, nosleep 0.7, listentothis
+0.7, NetflixBestOf 0.6, AnimalsBeingDerps 0.6, confession 0.5, lifehacks 0.5,
+tifu 0.4, GetMotivated 0.4, EatCheapAndHealthy 0.4, NintendoSwitch 0.3,
+FunnyAnimals 0.2, rarepuppers 0.1, tattoos 0.1, Fitness 0.0, FoodPorn 0.0.
+
+r/WatchPeopleDieInside is counted as a reaction sub. r/democrats, r/Libertarian,
+r/Israel, r/Palestine and r/europe are a group of their own on the r/pics page: politics is
+their subject, not a finding. They get no left/right there, because the rubric's L and
+R are US sides: on r/Israel and r/Palestine it hands them to the two sides of the
+war. For the other subs the left/right counts are in the chart's tooltips and are
+rough, most of all for the rarer side ("Sides, read by eye", next entry). Subs
+under 4% in both periods are listed under the chart, not drawn.
+
+Reading:
+
+* **Only r/stocks both doubled and passed 10%**, and it came in waves rather than as
+  a lasting turn: 2–14% a month through 2024, 66% in April 2025 (tariffs), 10% by
+  November, 37% in March 2026 (the war with Iran and oil), 5–12% from May to
+  August 2026. So, besides r/pics, r/videos remains the one general sub with full data that
+  moved and stayed;
+  r/Music and r/AskReddit (next entry) are measured only to February 2026.
+* **Most rises were short.** r/gifs 22% in January 2025 (mostly Elon Musk's salute) and back to
+  1–6% in 2026; r/television 25% in September 2025 (Jimmy Kimmel's suspension) and 2–5%
+  from May 2026.
+* **r/technology's drop came with a filter.** It rose from 11–32% a month
+  through September 2024 to 36–62% from October 2024 to October 2025, then fell to
+  22–38%. From 15 September 2025 nearly every submission whose title names Trump is
+  removed, most by the automatic filter (`removed_by_category`): 32% in the first half of
+  that month, 166 of 166 in the second and 119 of 120 in October, while removal of all
+  other titles stayed level (42%, 39%, 37%). Front-page titles naming Trump went
+  from 32–90 a month to 0–5. That is the whole drop: from January–August 2025 to
+  November 2025–August 2026 the political share fell from 48.1% to 27.5%, while
+  political titles not naming Trump stayed at 27.5% and 27.2%. No stickied or moderator post in the
+  months read announces it. It is the reverse of r/videos, whose moderators paused their no-politics rule three days
+  later.
+* The rest hold their level: subs whose subject touches politics sit at 15–25%
+  (r/Documentaries, r/UpliftingNews, r/TwoXChromosomes, r/Futurology,
+  r/dataisbeautiful, r/history), r/Bitcoin halved, and 24 of the 47 are under 4%.
+
+### Sub screening, batch 5 (2026-12-24 to 12-25, partial): sorted first, then labeled
+
+The other 29 of the 76 subs. This entry is **partial**: only r/europe has the
+screening's full period, so only it is on the r/pics page.
+
+**Two steps.** The host serving the 31b had only `gemma-4-26b-a4b-qat` loaded
+in December, so the smaller model now sorts and the 31b labels only what needs it
+(`scripts/screen_nights.sh`, `control_series.py --sorted`). A sub under 4%
+political in *every* calendar year is quiet: it keeps the 26b's share and gets
+no left/right. Every year, because an average hides a late move (r/SipsTea is
+3.3% overall and 12% in 2026). Any other sub goes to the 31b.
+
+**Can a better prompt fix the 26b?** (`scripts/prompt_trial.py`, 2026-12-24.) The
+prompts were written from its errors on the October check, then compared with the
+31b's labels on front pages of batch 4's 47 subs, 40 titles a request in the 31b's own
+batches: 11 subs to choose the prompt, 36 held out to score it (17,280 titles).
+"Judge" is the 26b again with reasoning, one title at a time, only where two
+prompts together were unsure.
+
+| 26b with | political-vs-not agreement | mean move in share | worst sub | R labels (31b: 109) |
+|---|---|---|---|---|
+| the production prompt | 97.3% | −0.9 pp | −21.2 (Libertarian) | 105 |
+| a rewritten prompt | 97.3% | −0.2 pp | −14.4 (Libertarian) | 249 |
+| rewritten prompt + judge | 97.7% | −0.5 pp | −8.3 (Libertarian) | 217 |
+
+Better, and still not a labeler: on political subs it stays many points off and
+its sides are wrong. On subs under 5% politics the rewritten prompt is within
+about 1 pp, which is all the sorting asks of it.
+
+**Posts from a mirror.** The Arctic Shift API broke on 2026-12-21, with no
+return date. `scripts/census_mirror.py` reads the same archive's monthly
+dumps from Hugging Face (`open-index/arctic`), which hold December 2023 to
+February 2026. On 98 subs we already had, in three months (2023-12, 2024-03,
+2026-02): none of our posts missing, scores and titles equal, daily top 10s
+98.4–100% the same, political share 0.01 pp apart on average and 0.5 at most.
+So 28 of the 29 subs have 27 months, 8,210 front-page titles each. 2023 is
+December alone, 2026 is January and February, and January 2026 is the peak month
+of five of the 14 subs below: the 2026 column is not a year. The missing months are to be added when the archive is
+back.
+
+**Labels.** The 31b ran on 2026-12-25 with the production prompt and settings,
+4 requests at a time (`scripts/label31.sh`): 120,560 titles, no failed batch.
+Before the run it repeated 600 of 600 stored production labels.
+
+| sub | 2023-12 | 2024 | 2025 | 2026-01/02 | peak month | titles naming Trump, 2024 / 2025 / 2026 |
+|---|---|---|---|---|---|---|
+| politics | 99.4% | 99.2% | 98.4% | 98.6% | 100% (2024-03) | 57.8 / 55.8 / 47.3% |
+| worldnews | 92.6% | 90.6% | 89.9% | 88.5% | 96.3% (2024-11) | 3.5 / 22.2 / 25.9% |
+| Conservative | 75.8% | 83.4% | 85.5% | 87.6% | 91.6% (2024-10) | 22.7 / 26.5 / 18.0% |
+| europe (2023-01 to 2026-10) | 62.6% (year) | 67.7% | 77.4% | 77.6% (to Oct) | 86.1% (2026-01) | 2.5 / 9.7 / 2.6% |
+| news | 46.8% | 37.5% | 59.9% | 74.2% | 82.9% (2026-01) | 3.9 / 12.7 / 5.4% |
+| **Music** | 2.3% | 9.9% | 21.5% | 53.4% | 61.0% (2026-01) | 3.2 / 10.2 / 20.7% |
+| conspiracy | 52.3% | 51.3% | 51.9% | 50.8% | 63.7% (2025-09) | 5.7 / 8.8 / 7.8% |
+| **AskReddit** | 2.3% | 3.3% | 18.5% | 34.2% | 38.4% (2026-01) | 0.5 / 6.4 / 9.7% |
+| CryptoCurrency | 17.4% | 17.0% | 18.9% | 19.5% | 27.7% (2025-03) | 2.5 / 6.3 / 4.9% |
+| wallstreetbets | 9.0% | 8.4% | 13.5% | 15.8% | 34.3% (2025-04) | 1.3 / 4.7 / 6.6% |
+| nba | 0.6% | 0.6% | 0.7% | 5.9% | 9.0% (2026-01) | 0 / 0 / 0% |
+| ChatGPT | 1.6% | 3.7% | 4.2% | 5.4% | 8.1% (2025-01) | 0.6 / 0.8 / 1.9% |
+| Showerthoughts | 4.2% | 3.5% | 4.3% | 4.7% | 8.4% (2024-12) | 0 / 0.3 / 0% |
+| soccer | 2.3% | 2.2% | 4.0% | 3.9% | 8.1% (2025-07) | 0.1 / 1.0 / 1.0% |
+
+The last column counts titles containing a word (`\btrump`), with no model.
+
+**Probably quiet** (26b, provisional until the missing months are in; 2024 / 2025
+/ January–February 2026): movies 2.0 / 2.7 / 3.2%, travel 2.5 / 2.7 / 1.9, Parenting
+2.0 / 2.9 / 2.0, nfl 0.9 / 1.5 / 2.5, pcmasterrace 0.6 / 1.6 / 2.0, askscience 1.2 /
+1.2 / 2.2, relationship_advice 1.4 / 1.3 / 1.0, personalfinance 0.7 / 1.0 / 0.9;
+AmItheAsshole, Minecraft, DIY, buildapc, gardening, anime and leagueoflegends
+under 1% throughout. r/movies is close enough to 4% to change sides.
+
+**Did the sorting hold?** On the 14 subs both models labeled, they agree on
+political-vs-not for 86.8% (r/conspiracy) to 99.4% (r/nba) of titles. The 26b
+is 5–15 pp low on r/conspiracy, r/Conservative, r/europe and r/worldnews and,
+from 2024 on, within 1.2 pp on r/nba, r/ChatGPT, r/Showerthoughts and r/soccer. By the
+31b's count 13 of the 14 pass 4% in some year; r/soccer does not (3.97% in
+2025), so it was labeled without needing it. The opposite error, a political sub
+sorted as quiet, has not been tested on the 15.
+
+**Sides, read by eye.** 262 titles labeled L or R since 2024, up to 30 per sub
+and label (seeded), read once by one reader who could see the label. "That side's" =
+the title voices or reports that side's view or acts, or criticises the other
+side.
+
+| sub, label | count since 2024 | that side's | the other side's | neither |
+|---|---|---|---|---|
+| Conservative R | 3,352 | 28 of 30 | 0 | 2 |
+| Conservative L | 400 | 7 of 30 | 15 | 8 |
+| conspiracy R | 1,216 | 16 of 30 | 2 | 12 |
+| conspiracy L | 478 | 18 of 30 | 4 | 8 |
+| Music L | 754 | 26 of 30 | 0 | 4 |
+| Music R | 37 | 19 of 30 | 7 | 4 |
+| news L | 651 | 23 of 30 | 0 | 7 |
+| news R | 75 | 18 of 30 | 6 | 6 |
+| AskReddit R | 22 (all read) | 4 of 22 | 12 | 6 |
+
+A side label holds where that side is common and fails where it is rare: a few
+misread titles are most of a small count. On r/AskReddit 12 of the 22 R titles
+count against Trump or Republicans ("The president of peace, just launched another
+war"); on r/Conservative half the L titles read are the right's own satire and
+complaints about Democrats; on r/conspiracy 6 of the 12 "neither" R titles are
+about vaccines or "globalists". In r/news "that side's" R
+titles are acts of the administration or of Republican states reported straight,
+which the rubric calls P. So this entry reports no L:R ratios. The small R
+counts in the earlier tables were not read this way; take them as rough.
+
+Reading:
+
+* **r/Music and r/AskReddit moved, and they are general-audience subs** like
+  r/videos. r/Music ran at 2–7% through July 2024, 16–22% from August to
+  November 2024, 7–22% until September 2025 and 23–61% since. The political
+  titles read are mostly musicians on Trump and ICE, the Kennedy Center and the
+  Super Bowl halftime show. r/AskReddit stayed at 2–6% through 2024, jumped to 33% in
+  February 2025, the first full month of Trump's term, and has moved between 6%
+  and 38% since. The count of titles naming Trump rises with both. Whether a
+  rule, the posters or the voters changed has not been looked at.
+* **The news subs** were political already. r/news went from 31–47% a month
+  before 2025 to 51–83% since; r/europe from 63% in 2023 to 77% in 2025 and has
+  stayed there through October 2026.
+* **r/conspiracy's share is flat and its lean is not.** R fell from 22% of the
+  front page (December 2023 to December 2024) to 7% (June 2025 to February 2026)
+  while L rose from 4% to 10%. With the error rates above that is a direction,
+  not a measurement.
+* **r/nba's rise is one month:** 9% in January 2026, 2.3% at most in any month
+  before it.

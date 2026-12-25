@@ -20,7 +20,9 @@ BASE_END = "2015-12"  # must match pics_monitor_data.BASE_END
 REACTION = {"facepalm", "PublicFreakout", "MurderedByWords", "clevercomebacks", "WhitePeopleTwitter",
             "therewasanattempt", "TikTokCringe", "BlackPeopleTwitter", "AdviceAnimals", "ThatsInsane",
             "HolUp", "Whatcouldgowrong", "KidsAreFuckingStupid", "SipsTea", "nottheonion",
-            "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence"}
+            "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence", "WatchPeopleDieInside"}
+# screened subs about politics, the news or a country: politics is the subject, not a finding
+TOPICAL = {"democrats", "Libertarian", "Conservative", "politics", "news", "worldnews", "europe", "Israel", "Palestine", "conspiracy"}
 
 
 def pooled(rows, num, den):
@@ -133,12 +135,14 @@ def screen_rows(d):
         pk = max(big, key=lambda r: r["fp_share"]) if big else None
         if not post or pool("2023-01", "2023-12") is None:
             continue
-        rows.append({"sub": sub, "kind": "reaction" if sub in REACTION else "general",
+        rows.append({"sub": sub, "kind": "reaction" if sub in REACTION else "topical" if sub in TOPICAL else "general",
                      "pre": round(pool("2023-01", "2023-12"), 4), "post": round(pool("2024-01", "2100"), 4),
                      "peak": pk["fp_share"] if pk else None, "peak_month": pk["month"] if pk else None,
-                     "L": sum(r["fp_L"] for r in post), "R": sum(r["fp_R"] for r in post),
+                     # no sides for quiet subs sorted by the 26b (scripts/control_series.py --sorted), nor for topical
+                     # subs, where the US left/right rubric misreads the sub's own subject
+                     **{k: None if sub in TOPICAL or any(r["fp_" + k] is None for r in post) else sum(r["fp_" + k] for r in post) for k in "LR"},
                      "n_post": sum(r["fp_n"] for r in post), "last": ms[-1]["month"]})
-    return sorted(rows, key=lambda r: (r["kind"] == "reaction", -r["post"]))
+    return sorted(rows, key=lambda r: (("general", "reaction", "topical").index(r["kind"]), -r["post"]))
 
 
 def main():
@@ -237,6 +241,7 @@ figure{margin:0}
 .panel{display:grid;gap:12px}
 .panel svg{display:block;width:100%;min-width:680px;height:auto;overflow:visible}
 .panel .legend{margin-top:-2px}
+.panel .quiet{font:400 13px/1.6 var(--f-display);color:var(--ink-2);margin:0;max-width:92ch}
 .g-grid{stroke:var(--hair);stroke-width:1}
 .g-axis{stroke:var(--axis);stroke-width:1}
 .t-tick{font:500 11px var(--f-display);fill:var(--muted);font-variant-numeric:tabular-nums}
@@ -330,6 +335,7 @@ th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--pag
     <figure class="panel" id="p-screen" hidden>
       <figcaption class="cap"><h2 id="h-screen"></h2><p id="c-screen"></p></figcaption>
       <div class="scroll"><svg aria-hidden="true"></svg></div>
+      <p class="quiet" id="q-screen"></p>
       <div class="legend"><span class="key"><span class="sw" style="background:var(--comp);border-radius:50%"></span>2023 average</span><span class="key"><span class="sw" style="background:var(--ink);border-radius:50%"></span>2024 to now</span><span class="key"><span class="sw" style="box-shadow:inset 0 0 0 2px var(--ink);border-radius:50%"></span>peak month</span></div>
     </figure>
     <figure class="panel" id="p-subj" hidden>
@@ -689,16 +695,19 @@ if (D.control && D.control.months.some(r => r.fp_share != null)) {
 /* screening: the same measure on other big general-audience subs, 2023 vs 2024– */
 if (D.screen && D.screen.length > 2) {
   const fig = document.getElementById('p-screen'); fig.hidden = false;
-  const svg = fig.querySelector('svg'), rows = D.screen, RH = rows.length > 12 ? 24 : 30, L0 = 200, R0 = 150, T0 = 26, SEC = 22;
-  const nGen = rows.filter(r => r.kind !== 'reaction').length, hasSec = nGen < rows.length;
-  const h = T0 + rows.length * RH + (hasSec ? SEC : 0) + 10;
+  /* subs under 4% in both periods are listed below the chart, not drawn: nearly 100 rows would bury the ones that moved */
+  const QUIET = 0.04, all = D.screen, rows = all.filter(r => r.sub === 'pics' || Math.max(r.pre, r.post) >= QUIET), quiet = all.filter(r => !rows.includes(r));
+  const svg = fig.querySelector('svg'), RH = rows.length > 12 ? 24 : 30, L0 = 200, R0 = 150, T0 = 26, SEC = 22;
+  const SECS = {reaction: 'reaction subs: commentary on people and events', topical: 'subs about politics or a country'};
+  const heads = rows.map((r, k) => k && r.kind !== rows[k - 1].kind ? r.kind : null), nSec = k => heads.slice(0, k + 1).filter(Boolean).length;
+  const h = T0 + rows.length * RH + nSec(rows.length) * SEC + 10;
   const xmax = Math.ceil(Math.max(0.1, ...rows.map(r => Math.max(r.post, r.pre, r.peak || 0))) * 10) / 10;
   const X = v => L0 + v / xmax * (PW - L0 - R0);
   svg.setAttribute('viewBox', `0 0 ${PW} ${h}`);
   for (let v = 0; v <= xmax + 1e-9; v += 0.1) { el('line', {x1: X(v), x2: X(v), y1: T0 - 8, y2: h - 10, class: v === 0 ? 'g-axis' : 'g-grid'}, svg); txt(svg, X(v), T0 - 14, pc(v), 't-tick', 'middle'); }
-  if (hasSec) txt(svg, L0 - 12, T0 + nGen * RH + SEC - 8, 'reaction subs: commentary on people and events', 't-ann', 'end');
   rows.forEach((r, k) => {
-    const y = T0 + k * RH + RH / 2 + (k >= nGen ? SEC : 0), me = r.sub === 'pics';
+    if (heads[k]) txt(svg, 0, T0 + k * RH + nSec(k) * SEC - 6, SECS[heads[k]], 't-ann');
+    const y = T0 + k * RH + RH / 2 + nSec(k) * SEC, me = r.sub === 'pics';
     txt(svg, L0 - 12, y + 4, 'r/' + r.sub, me ? 't-end' : 't-end2', 'end');
     el('line', {x1: X(r.pre), x2: X(r.post), y1: y, y2: y, stroke: me ? 'var(--ink)' : 'var(--axis)', 'stroke-width': me ? 3 : 2}, svg);
     if (r.peak != null) el('circle', {cx: X(r.peak), cy: y, r: 5, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, opacity: me ? 1 : .5}, svg);
@@ -708,22 +717,23 @@ if (D.screen && D.screen.length > 2) {
     const hit = el('rect', {x: 0, y: y - RH / 2, width: PW, height: RH, class: 'hit'}, svg);
     const show = (x, yy) => showTip([div('th', `r/${r.sub} front page, political share`),
       ...[['2023', pc(r.pre, 1), 'var(--comp)'], [`2024–${r.last.slice(0, 4)} (${r.n_post.toLocaleString()} posts)`, pc(r.post, 1), 'var(--ink)'],
-          [`peak month ${r.peak_month}`, pc(r.peak, 1), 'none'], [`left : right since 2024`, `${r.L} : ${r.R}`, 'none']].map(([n, v, c]) => {
+          [`peak month ${r.peak_month}`, pc(r.peak, 1), 'none'], ...(r.L == null ? [] : [[`labeled left : right since 2024`, `${r.L} : ${r.R}`, 'none']])].map(([n, v, c]) => {
         const row = div('tr'); const b = document.createElement('b'); b.textContent = v; const kk = document.createElement('span'); kk.className = 'ln'; kk.style.background = c; kk.style.visibility = c === 'none' ? 'hidden' : ''; const nn = document.createElement('span'); nn.textContent = n; row.append(b, kk, nn); return row; })], x, yy);
     hit.addEventListener('pointermove', e => show(e.clientX, e.clientY)); hit.addEventListener('pointerleave', hideTip);
   });
-  const pics = rows.find(r => r.sub === 'pics'), gen = rows.filter(r => r.kind !== 'reaction' && r.sub !== 'pics'), rea = rows.filter(r => r.kind === 'reaction');
-  const moved = gen.filter(r => r.post >= 0.1 && r.post >= 2 * r.pre);
+  const pics = all.find(r => r.sub === 'pics'), gen = all.filter(r => r.kind === 'general' && r.sub !== 'pics'), rea = all.filter(r => r.kind === 'reaction'), top = all.filter(r => r.kind === 'topical');
+  const up = r => r.post >= 0.1 && r.post >= 2 * r.pre, moved = gen.filter(up), reaMoved = rea.filter(up);
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const named = moved.map(r => `r/${r.sub} (${pc(r.pre)} → ${pc(r.post)})`);
-  const reaMoved = rea.filter(r => r.post >= 0.1 && r.post >= 2 * r.pre);
-  setText('h-screen', pics && moved.length === 0 ? `Screened against ${gen.length} big general-audience subs, r/pics stands alone — at the level of the reaction subs`
-                  : moved.length === 1 ? `One other general-audience sub moved the same way: r/${moved[0].sub}` : `${moved.length} of ${gen.length} general-audience subs moved too`);
-  setText('c-screen', `The same measure — political share of each day’s top-10 posts, same rubric — on ${gen.length} of Reddit’s largest general-audience image and video subs and ${rea.length} reaction subs, all censused from 2023. ` +
-    (pics ? `r/pics went from ${pc(pics.pre)} in 2023 to ${pc(pics.post)} since 2024, ${pics.L}:${pics.R} left to right. ` : '') +
-    (moved.length ? `${named.join(', ')} also at least doubled to 10% or more. ` : `No other general-audience sub both doubled and reached 10%; the next-highest is r/${gen[0].sub} at ${pc(gen[0].post)} and the median sits at ${pc(gen[Math.floor(gen.length / 2)].post)}. `) +
-    (rea.length ? `The reaction subs, whose format is commentary on people and events, run higher by design: ${rea.map(r => `r/${r.sub} ${pc(r.post)}`).join(', ')}` +
-      (reaMoved.length ? `; ${reaMoved.map(r => `r/${r.sub}`).join(' and ')} also doubled since 2023. ` : `. `) : '') +
-    `Labels: gemma-4-31b for r/pics, r/mildlyinteresting, r/funny, r/interestingasfuck, r/Damnthatsinteresting and r/facepalm; the rest by TypeSafe Jev with low-confidence titles routed to gemma, a hybrid that agrees with gemma-with-reasoning on political-vs-not 97.7% of the time (gemma-fast alone: 96.2%).`);
+  setText('h-screen', pics && moved.length === 0 ? `Screened against ${gen.length} other big subs, r/pics stands alone — at the level of the reaction subs`
+                  : `Of ${gen.length} other big subs, ${moved.length === 1 ? 'one' : moved.length === 2 ? 'two' : moved.length} moved the way r/pics did: ${list(moved.map(r => 'r/' + r.sub))}`);
+  setText('c-screen', `The same measure — political share of each day’s top-10 posts, same rubric — on ${all.length - 1} more of Reddit’s largest subs, all censused from 2023: ${gen.length} general or on one subject, ${rea.length} reaction subs` + (top.length ? ` and ${top.length} about politics or a country. ` : `. `) +
+    (pics ? `r/pics went from ${pc(pics.pre)} in 2023 to ${pc(pics.post)} since 2024. ` : '') +
+    (moved.length ? `${list(named)} also at least doubled to 10% or more; the median of the ${gen.length} sits at ${pc(gen[Math.floor(gen.length / 2)].post)}. ` : `No other sub outside the reaction group both doubled and reached 10%; the next-highest is r/${gen[0].sub} at ${pc(gen[0].post)} and the median sits at ${pc(gen[Math.floor(gen.length / 2)].post)}. `) +
+    (all.some(r => r.sub === 'Music') ? '' : `r/Music and r/AskReddit rose too in the months measured so far, to February 2026; they join the chart when complete. `) +
+    (rea.length ? `The reaction subs, whose format is commentary on people and events, run higher by design` + (reaMoved.length ? `; ${list(reaMoved.map(r => 'r/' + r.sub))} also doubled since 2023. ` : `. `) : '') +
+    `Labels: gemma-4-31b, except 31 subs of the first batches, labeled by TypeSafe Jev with low-confidence titles routed to gemma, a hybrid that agrees with gemma-with-reasoning on political-vs-not 97.7% of the time (gemma-fast alone: 96.2%). The left and right counts are rougher than the shares, most of all for the rarer side.`);
+  setText('q-screen', quiet.length ? `Under ${pc(QUIET)} political both in 2023 and since, not drawn (share since 2024): ${quiet.slice().sort((a, b) => b.post - a.post).map(r => `r/${r.sub} ${pc(r.post, 1)}`).join(', ')}.` : '');
 }
 
 /* what the politics was about: stacked columns per quarter, total height = political share */
