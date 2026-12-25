@@ -69,6 +69,8 @@ Dirichlet prior (Monroe, Colaresi & Quinn 2008).
 `google/gemma-4-31b-qat` served by **LM Studio on a second PC on the LAN**
 (`192.168.1.185:1234`, since 2026-09-08), over its OpenAI-compatible server.
 `honest_sub/llm.py` probes it first; `LMS_BASE` and `LMS_MODEL` override it.
+It uses only a server that lists the model asked for, and stops if another model
+answers: llama.cpp's server ignores the model name in a request.
 The host is shared, so batch jobs run at 2 concurrent requests. The earlier
 setup, `google/gemma-4-26b-a4b-qat` in LM Studio on the Windows host, is the
 fallback; results labeled before 2026-09-09 came from it, and the
@@ -308,6 +310,8 @@ labeled), as run for r/pics and the screened subs:
 python3 scripts/census.py pics                          # every post, month by month -> data/census/pics/
 python3 scripts/frontpage_label.py pics --sample 100    # daily top 10 + 100 random submissions a month
 SUBS="videos funny" scripts/screen_subs.sh              # other subs from 2023-01: census, hybrid labels, data/out/screen/
+scripts/screen_nights.sh status                         # the rest of the 76-sub screening; `sort` (nightly) has the 26b sort subs, `run` adds the 31b; new posts go to D: (CENSUS_STORE); while the archive is down, `sort` uses a mirror (scripts/census_mirror.py)
+scripts/label31.sh                     # the 31b labels the political ones on the LAN host, only while that host's own model is switched off; HOST31 (SSH alias) and SWITCH31 (the switch file there) go in local.env
 python3 scripts/build_site.py                           # every page under docs/
 ```
 

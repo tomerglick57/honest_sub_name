@@ -217,6 +217,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# this machine's host names and paths, read by the scripts
+local.env
+
 # harvested corpora
 data/
 logs/

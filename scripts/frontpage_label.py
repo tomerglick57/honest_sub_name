@@ -17,14 +17,14 @@ polling while the census runs. Resumable by id.
 LMS_MODEL picks another LAN model; give it its own --out so its labels do not
 join the production file's.
 """
-import argparse, concurrent.futures as cf, datetime as dt, json, pathlib, sys, threading, time
+import argparse, concurrent.futures as cf, datetime as dt, json, os, pathlib, sys, threading, time
 from collections import defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.frontpage import month_sample, top_of_days
 from honest_sub.harvest import read_posts
-from honest_sub.llm import LMStudio
-from honest_sub.topic import label_batch, MODEL_TAG
+from honest_sub.llm import LMStudio, WrongModel
+from honest_sub.topic import label_batch, MODEL_TAG, SORT_SYSTEM, SORT_TAG, SYSTEM
 
 BATCH = 40
 SLICE = 40  # batches per queue rebuild
@@ -68,10 +68,14 @@ def main():
     ap.add_argument("--labeler", choices=("gemma", "hybrid"), default="gemma")
     ap.add_argument("--jev-concurrency", type=int, default=8)
     ap.add_argument("--follow", action="store_true")
+    ap.add_argument("--sort", action="store_true", help="the 26b's sorting prompt; needs its own --out")
     ap.add_argument("--out", help="labels file (default data/out/frontpage/<sub>.labels.jsonl)")
     args = ap.parse_args()
+    if args.sort and not args.out:
+        ap.error("--sort labels are not production labels: give them their own --out")
+    system, tag = (SORT_SYSTEM, SORT_TAG) if args.sort else (SYSTEM, MODEL_TAG)
 
-    cdir = pathlib.Path("data/census") / args.sub
+    cdir = pathlib.Path(os.environ.get("CENSUS_DIR", "data/census")) / args.sub
     out = pathlib.Path(args.out or f"data/out/frontpage/{args.sub}.labels.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     done = load_done(out)
@@ -84,11 +88,16 @@ def main():
         from honest_sub.typesafe import TypeSafe
         ts = TypeSafe()
 
+    if args.labeler == "gemma":
+        LMStudio()  # no server with the model: fail here, not batch by batch
+
     def work(chunk):
         if not hasattr(tls, "lm"):
             tls.lm = LMStudio()
         try:
-            labs = label_batch(tls.lm, [c["title"] for c in chunk])
+            labs = label_batch(tls.lm, [c["title"] for c in chunk], system=system)
+        except WrongModel:
+            raise  # stop the run: retrying cannot help, and nothing may be tagged with the wrong model
         except Exception as e:
             print(f"  !! batch of {len(chunk)}: {type(e).__name__}: {str(e)[:120]}", flush=True)
             for c in chunk:
@@ -96,7 +105,7 @@ def main():
             return 0
         with lock, open(out, "a") as fh:
             for c, l in zip(chunk, labs):
-                row = {"id": c["id"], "label": l, "m": MODEL_TAG}
+                row = {"id": c["id"], "label": l, "m": tag}
                 if c["id"] in jev_conf:
                     row["jev"], row["conf"] = jev_conf.pop(c["id"])
                 fh.write(json.dumps(row) + "\n")

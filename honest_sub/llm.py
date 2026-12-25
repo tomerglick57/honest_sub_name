@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import time
 
@@ -21,6 +22,16 @@ class Truncated(RuntimeError):
     Partial content is the dangerous case: it is a valid string but invalid
     JSON, so without this it surfaces far away as a JSONDecodeError rather than
     as the budget problem it is -- which killed a 5-hour overnight run.
+    """
+
+
+class WrongModel(RuntimeError):
+    """The server does not serve the model asked for.
+
+    LM Studio refuses such a request, but llama.cpp's llama-server ignores the
+    request's model name and answers with whatever it has loaded: since late
+    2026 the LAN host answers a request for the 31b with the 26b, HTTP 200.
+    Labels are tagged with the model asked for, so this must stop a run.
     """
 
 
@@ -47,29 +58,43 @@ def _windows_ips() -> list[str]:
     return ips
 
 
-def _alive(base: str, timeout: float = 5) -> bool:
+def _models(base: str, timeout: float = 5) -> list[str] | None:
+    """Model ids the server lists, or None when nothing answers there."""
     try:
         r = requests.get(f"{base}/v1/models", timeout=timeout)
-        return r.ok and "data" in r.json()
-    except (requests.RequestException, ValueError):
-        return False
+        return [m["id"] for m in r.json()["data"]] if r.ok else None
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return None
 
 
-def discover(force: bool = False) -> str:
-    """Return a working base URL for the LM Studio server."""
+def discover(force: bool = False, model: str = MODEL) -> str:
+    """Return the base URL of a server that lists `model`.
+
+    LMS_BASE, when set, is the only host considered: a run pointed at one
+    machine must not drift to another."""
+    env = os.environ.get("LMS_BASE")
+    if env:
+        ids = _models(env)
+        if ids is None:
+            raise RuntimeError(f"LMS_BASE={env} does not answer")
+        if model not in ids:
+            raise WrongModel(f"LMS_BASE={env} does not serve {model}; it lists {', '.join(ids)}")
+        return env
     if not force and CACHE.exists():
         cached = CACHE.read_text().strip()
-        if cached and _alive(cached):
+        if cached and model in (_models(cached) or []):
             return cached
-    env = os.environ.get("LMS_BASE")
-    candidates = ([env] if env else []) + REMOTE_HOSTS + [f"http://127.0.0.1:{PORT}"] + [
-        f"http://{ip}:{PORT}" for ip in _windows_ips()
-    ]
-    for base in candidates:
-        if base and _alive(base):
+    other = []
+    for base in REMOTE_HOSTS + [f"http://127.0.0.1:{PORT}"] + [f"http://{ip}:{PORT}" for ip in _windows_ips()]:
+        ids = _models(base)
+        if ids and model in ids:
             CACHE.parent.mkdir(parents=True, exist_ok=True)
             CACHE.write_text(base)
             return base
+        if ids is not None:
+            other.append(f"{base} lists {', '.join(ids)}")
+    if other:
+        raise WrongModel(f"no server lists {model}: " + "; ".join(other))
     raise RuntimeError(
         "No LM Studio server found. Check it is running (`lms status` on Windows) "
         "and that its Developer tab is set to serve on the local network."
@@ -78,7 +103,7 @@ def discover(force: bool = False) -> str:
 
 class LMStudio:
     def __init__(self, model: str = MODEL, base: str | None = None, timeout: int = 900):
-        self.base = base or discover()
+        self.base = base or discover(model=model)
         self.model = model
         self.timeout = timeout
         self.s = requests.Session()
@@ -93,7 +118,8 @@ class LMStudio:
 
         `extra` is merged into the payload, e.g. {"reasoning_effort": "none"},
         which LM Studio honours for Gemma 4 (the chat_template_kwargs and
-        nested `reasoning` forms were measured to be silently ignored)."""
+        nested `reasoning` forms were measured to be silently ignored).
+        llama-server is the other way round, so "none" is sent in both forms."""
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system},
@@ -103,6 +129,8 @@ class LMStudio:
             "stream": False,
         }
         payload.update(extra or {})
+        if payload.get("reasoning_effort") == "none":
+            payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
         if json_schema is not None:
             payload["response_format"] = {
                 "type": "json_schema",
@@ -118,7 +146,12 @@ class LMStudio:
                     last = RuntimeError(f"{r.status_code}: {r.text[:300]}")
                     time.sleep(2 * (attempt + 1)); continue
                 r.raise_for_status()
-                choice = r.json()["choices"][0]
+                body = r.json()
+                # LM Studio numbers extra instances of a model ("<id>:2")
+                served = re.sub(r":\d+$", "", body.get("model") or self.model)
+                if served != self.model:
+                    raise WrongModel(f"asked {self.base} for {self.model}, {served} answered")
+                choice = body["choices"][0]
                 msg = choice["message"]
                 content = (msg.get("content") or "").strip()
                 reasoning = (msg.get("reasoning_content") or "").strip()
@@ -135,7 +168,9 @@ class LMStudio:
                 # the LAN address may have moved; re-probe once
                 if attempt == 1:
                     try:
-                        self.base = discover(force=True)
+                        self.base = discover(force=True, model=self.model)
+                    except WrongModel:
+                        raise
                     except RuntimeError:
                         pass
         raise RuntimeError(f"LM Studio call failed after {retries} attempts: {last}")
