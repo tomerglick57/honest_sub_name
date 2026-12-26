@@ -62,7 +62,7 @@ def build_index():
 {figs}
 <ul class="pages">
 <li><a class="t" href="overview.html">Which big subs turned political</a>
-<p>125 large subs side by side: most never turned political, fourteen did. When each one moved, and why, where we know it.</p></li>
+<p>125 large subs side by side: most never turned political, fourteen did, and likely three more counting what their pictures show. When each one moved, and why, where we know it.</p></li>
 <li><a class="t" href="pics_monitor.html">The r/pics Contact Sheet</a>
 <p>A monitor of the political share of r/pics’ front page since 2008: who posts it, who votes it up, what the moderators remove, what the comments say{compare}.</p></li>
 <li><a class="t" href="me_irl.html">r/me_irl, in depth</a>

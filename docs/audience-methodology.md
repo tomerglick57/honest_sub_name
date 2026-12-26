@@ -2411,7 +2411,7 @@ set b (22 July to 5 November 2024; June to September 2026) by a fresh one. 23 of
 
 The title labels found 127 of the 232 (55%), and 6 of the 144 they called political were not. 71 pictures were read by both runs: 66 the same, 5 borderline to one of them, none political to one and not to the other. Two runs of one model can share a mistake, and no person has checked them. Only pictures still on i.redd.it
 could be read: 423 of the 520 tried opened, and the next one drawn took the place of each that didn't. The 95% range for 101 of 120 is 77% to 90%; for one sub's 24 pictures it is 15 points or more either way.
-The shares of these subs on every page of this site are therefore too low, and other subs of pictures that count as quiet may not be.
+The shares of these subs on every page of this site are therefore too low. Other subs of pictures that count as quiet were checked the same day (last section).
 
 **Votes.** Middle upvote ratio as in "Voters" above (10 comments, no ratios of exactly 1, no Gaza titles). r/therewasanattempt: 0.80 against 0.93 (2023, 128 political posts), 0.83 against 0.93 (6 January to 14 July 2024), 0.89 against 0.92 (campaign), 0.97 against 0.95 (year after). On r/ThatsInsane political posts were 7.5, 12 and 10 points behind in 2023, early 2024 and the campaign and 2 behind in the year after, on few posts. On the other five the gap was never over
 3 points in any period. Odds of the front page are over posts not removed unseen. Titles with a political word are set against all others, and on the picture subs many of those are political too, which hides differences.
@@ -2422,3 +2422,40 @@ The shares of these subs on every page of this site are therefore too low, and o
 **Rules.** r/facepalm removed 373 of 809 titles with a political word from 1 January to 5 February 2025 (46%); after that the marks there are incomplete, and what stayed up suggests the moderators eased off (previous section). Its front page rose by 9 points from November–January to February–August and the mean of the other six by 12. r/MurderedByWords, with the periods of `TWINS`, counting only seen posts: 99 of 714 (14%) to 415 of 1,260 (33%),
 r/clevercomebacks 285 of 1,836 (16%) to 394 of 1,320 (30%). On r/MurderedByWords Reddit's own filter (`removed_by_category` "reddit") had caught 73% of all posts from September 2023 to August 2024 (four in five of those stayed under 10 points; the rest were seen, so the mark is of the catch, not of a final removal); it was about 70% from 1 to 11 September 2024, under 5% from the 13th, and 5% from October on.
 So the rule's end, the filter's and the campaign fall within a few weeks of each other there, and can't be told apart.
+
+### Quiet by title, but full of pictures (2026-12-26): 30 subs read by eye
+
+`scripts/quiet_read.py` (`list`, `fetch a|b`, `score`). On five reaction subs the titles had found about half of the politics in pictures (previous section), so the overview's 101 subs that did not rise could hide some that did. For 21 of them the mirror has no
+links, so nothing can be said. Of the other 80, 31 had at least half pictures (i.redd.it, imgur, galleries) among last winter's front page. r/memes is measured from its images already (5% to 9%). The other 30 were read, only posts not removed unseen, with a picture still on i.redd.it.
+
+**Round a**, last winter only, titles labeled not political: 36 pictures a sub, 16 on eight subs of plain photos. Nothing political on 15 subs: r/aww, r/cats, r/EarthPorn, r/food, r/FoodPorn, r/itookapicture, r/rarepuppers, r/tattoos (0 of 128 together), r/Bitcoin, r/creepy, r/mildlyinfuriating, r/mildlyinteresting,
+r/NonPoliticalTwitter, r/OldSchoolCool and r/SipsTea (0 of 36 each, so up to 8% could be hidden, one-sided 95%). One picture on r/dataisbeautiful, r/Wellthatsucks and r/wholesomememes; with 30 more each it was 2, 1 and 1 of 66.
+
+**Round b**, the twelve subs with two or more: new pictures, 48 from the winter of 2023-24 and 24 from the last one, and 10 a winter with titles labeled political on the five subs where those were a tenth or more. The table's last winter pools both rounds.
+
+| sub | by title | hidden politics, 2023-24 | hidden politics, 2025-26 | front page with the readings | change (95%) | ten points or more | borderline as political | galleries hide nothing | round b alone |
+|---|---|---|---|---|---|---|---|---|---|
+| r/Art | 1% → 5% | 0 of 48 | 9 of 60 | 1% → 19% | +18 (+10 to +27) | 97% | 93% | 94% | 83% |
+| r/photoshopbattles | 4% → 16% | 0 of 48 | 5 of 60 | 3% → 21% | +18 (+11 to +25) | 99% | 97% | 99% | 99% |
+| r/BlackPeopleTwitter | 6% → 15% | 3 of 48 | 14 of 60 | 10% → 27% | +18 (+8 to +26) | 94% | 82% | 96% | 84% |
+| r/comics | 1% → 4% | 2 of 48 | 11 of 60 | 5% → 21% | +16 (+5 to +27) | 85% | 82% | 10% | 86% |
+| r/greentext | 4% → 5% | 1 of 48 | 8 of 60 | 5% → 17% | +12 (+3 to +22) | 62% | 42% | 60% | 55% |
+| r/dankmemes | 4% → 7% | 4 of 48 | 11 of 60 | 12% → 23% | +11 (-1 to +23) | 56% | 87% | 57% | 66% |
+| r/gifs | 1% → 6% | 1 of 48 | 3 of 60 | 2% → 10% | +7 (-0 to +14) | 18% | 19% | 25% | 24% |
+| r/insanepeoplefacebook | 32% → 41% | 19 of 48 | 24 of 60 | 56% → 60% | +5 (-7 to +16) | 18% | 38% | 32% | 63% |
+| r/BrandNewSentence | 7% → 7% | 2 of 48 | 5 of 60 | 10% → 14% | +4 (-5 to +12) | 7% | 33% | 7% | 5% |
+| r/WhitePeopleTwitter | 49% → 51% | 44 of 48 | 58 of 60 | 96% → 98% | +3 (-2 to +8) | 0% | 0% | 1% | 0% |
+| r/HolUp | 2% → 2% | 2 of 48 | 3 of 60 | 3% → 5% | +2 (-3 to +7) | 0% | 9% | 0% | 4% |
+| r/HistoryMemes | 16% → 19% | 4 of 48 | 3 of 60 | 10% → 7% | -3 (-11 to +4) | 0% | 0% | 0% | 0% |
+
+The share is: titles labeled political times the part of those that hold, plus the others times the part that hide politics; posts that are not pictures keep their title's label. Of the political titles read outside r/HistoryMemes 71 of 80 held; a sub with its own sample uses its own. The ranges come from 20,000 draws of the two parts (beta, Jeffreys prior) and cover sampling only.
+The twelve were picked because round a found politics in last winter's pictures, which flatters that winter a little; the last column leaves round a out. "Likely" on the page means at least 80% in all four of the last columns, "can't settle" at least 50% in one of them.
+
+Galleries (several pictures in one post) could not be read, because our copy has only their page's address and the archive that lists the pictures is down. The estimate takes them to hide as much as single pictures. That decides r/comics: they are 543 of its 897 picture posts last winter, and less political by title than single ones (12 of 543 against 21 of 354).
+If they hide nothing, its front page goes from 3% to 10% instead of 5% to 21%. A first version of the page called r/comics likely; the independent check before publishing caught it, and that r/photoshopbattles belonged in the count. Of GIFs the first frame was read: all 108 of r/gifs, 16 of r/dankmemes, 11 of r/HistoryMemes, 7 elsewhere.
+r/photoshopbattles had only 178 seen posts on last winter's front page. With its removed-unseen posts kept in, at their title's label, it still rises by about 11 points.
+
+Readers: Claude (Opus 5.6). Nine fresh runs read the numbered sheets blind to sub, date and label (many screenshots show their own date); the run that wrote the page read the plain photos. P is the labeler's definition; H, wars and rulers before about 1990 with no link to today, is not counted, and is 91 of the 128 pictures read from r/HistoryMemes. 1,974 different pictures; 135 were read twice within a round, 133 the same, 2 borderline to one reader. Between the rounds no picture was read twice, but on the twelve subs' last winter both found the same share political (21% and 22%). Afterwards the 63 hidden political pictures of r/Art, r/BlackPeopleTwitter, r/comics, r/dankmemes and r/greentext were looked at again with their sub and winter: r/Art's nine are plain
+(six about ICE, one each about Trump, Musk's salute and the country's leader), a few on r/comics and r/dankmemes are mild. No person has checked them. Seven pictures, nearly all of them text, were flagged by the readers as sexual material that should not be kept, and were deleted; their readings stand.
+
+By month, r/Art's hidden politics is 3 of 27 in December 2025, 6 of 19 in January 2026 and 0 of 14 in February; its titles were 1%, 9% and 7% political in those months and 0-2% from March to September. So its rise may have been one winter's. Not read: any other period, videos, and the 49 subs with fewer pictures.

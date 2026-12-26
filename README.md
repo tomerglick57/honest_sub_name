@@ -251,7 +251,7 @@ all of it:
 | page | built by | source |
 |---|---|---|
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
-| `docs/overview.html` | `scripts/overview_page.py` | `data/out/overview.json` (`scripts/overview_series.py`, every screened sub), `data/out/votes.json` (`scripts/vote_series.py`), `data/out/late_removals.json` (`scripts/late_removals.py`, which most deep dives read too) |
+| `docs/overview.html` | `scripts/overview_page.py` | `data/out/overview.json` (`scripts/overview_series.py`, every screened sub), `data/out/votes.json` (`scripts/vote_series.py`), `data/out/late_removals.json` (`scripts/late_removals.py`, which most deep dives read too), `data/out/deep/quiet_read_score.json` (`scripts/quiet_read.py`, pictures from subs that look quiet by title, read by Claude) |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
@@ -353,6 +353,7 @@ The page on seven reaction subs needs the same, plus the mirror's political subs
 
 ```bash
 python3 scripts/reaction_series.py && python3 scripts/reaction_read.py score && python3 scripts/reaction_page.py
+python3 scripts/quiet_read.py score   # for the overview: subs of pictures that look quiet by title (drawn once with `list` and `fetch a|b`, read by Claude)
 python3 scripts/unseen_check.py       # for the overview: every sub's shares without posts removed before anybody voted
 python3 scripts/archive_gap.py        # subs whose removed posts go missing on 6 February 2025; before overview_, memes_, videos_ and reaction_page.py
 ```

@@ -22,6 +22,7 @@ LATE = pathlib.Path("data/out/late_removals.json")
 UNSEEN = pathlib.Path("data/out/unseen.json")                      # scripts/unseen_check.py
 REACT = pathlib.Path("data/out/deep/reaction.json")                # scripts/reaction_series.py
 EYE = pathlib.Path("data/out/deep/reaction_read_score.json")       # scripts/reaction_read.py
+QUIET = pathlib.Path("data/out/deep/quiet_read_score.json")         # scripts/quiet_read.py
 GAP = pathlib.Path("data/out/archive_gap.json")                    # scripts/archive_gap.py
 OUT = pathlib.Path("data/out/overview.html")
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -356,26 +357,64 @@ def main():
     pic_part = fm["after"]["picture_pol"] / sum(fm["after"][t + "_pol"] for t in ("picture", "video", "other"))
     assert 0.63 < pic_part < 0.70
 
+    # the subs of pictures among those that didn't rise, their front pages read by eye in both winters
+    qr = json.loads(QUIET.read_text())
+    est, Q1, Q2 = qr["estimates"], qr["rounds"]["a"], qr["rounds"]["b"]
+    q_read = sum(sum(c.values()) for x in (Q1, Q2) for c in x["counts"].values())
+    q_twice, q_same = sum(sum(x["twice"].values()) for x in (Q1, Q2)), sum(n for x in (Q1, Q2) for k, n in x["twice"].items() if k[0] == k[1])
+    assert all(set(k) <= set("BO") for x in (Q1, Q2) for k in x["twice"] if k[0] != k[1])  # where two readers differ, one of them said borderline
+    q_subs = qr["list"]["subs"]
+    q_found = lambda s: [sum(x["counts"].get(f"{s} w26 oth", {}).get("P", 0) for x in (Q1, Q2)), sum(sum(x["counts"].get(f"{s} w26 oth", {}).values()) for x in (Q1, Q2))]
+    q_calm = [s for s in q_subs if s != "memes" and s not in est]
+    q_none = [s for s in q_calm if q_found(s)[0] == 0]
+    q_photo = [s for s in q_none if q_found(s)[1] == 16]
+    q_some = [s for s in q_calm if s not in q_none]
+    assert qr["list"]["not_risen"] == len(still) and len(q_subs) == 31 and len(q_photo) == 8 and all(q_found(s)[1] == 36 for s in q_none if s not in q_photo) and all(q_found(s)[0] <= 2 and q_found(s)[1] == 66 for s in q_some)
+    by = lambda s, w: est[s][w]["read"]
+    # "likely": in all four ways of counting, that is also with borderline pictures as political, with galleries hiding nothing, and with the second round's pictures alone
+    odds10 = {s: [qr[k][s]["over10"] for k in ("estimates", "borderline_political", "closed_nothing", "round_b_only")] for s in est}
+    q_sure, q_open = [s for s in est if min(odds10[s]) >= .8], [s for s in est if min(odds10[s]) < .8 and max(odds10[s]) >= .5]
+    assert sorted(q_sure) == ["Art", "BlackPeopleTwitter", "photoshopbattles"] and sorted(q_open) == ["comics", "dankmemes", "greentext", "insanepeoplefacebook"]
+    assert all(max(odds10[s]) < .35 for s in est if s not in q_sure + q_open) and by("WhitePeopleTwitter", "w24") > .9 and .09 < est["greentext"]["change"] < .13 and .09 < est["dankmemes"]["change"] < .13
+    ph = q_subs["photoshopbattles"]["w26"]
+    assert 1.8 < (ph["pic"] + ph["rest"]) / 90 < 2.2
+    art = R["Art"]
+    assert art["s26"]["share"] < .02 and max(art["months"][f"2026-{m:02}"] for m in range(3, 10)) < .03
+    pts = lambda v: f"{round(100 * v):+d}".replace("-", "−") if round(100 * v) else "0"
+    assert {s for s in est if .03 <= est[s]["change"] < .08} == {"gifs", "insanepeoplefacebook", "BrandNewSentence"} and all(abs(est[s]["change"]) < .04 for s in ("HolUp", "HistoryMemes", "WhitePeopleTwitter")) and len(est) == 12
+    t_quiet = table(["sub", "by titles, 2023–24", "by titles, 2025–26", "with the pictures read, 2023–24", "with the pictures read, 2025–26", "change", "95% range of the change"],
+                    [[name(s), *(pc(est[s][w]["title"]) for w in ("w24", "w26")), *(pc(by(s, w)) for w in ("w24", "w26")), pts(est[s]["change"]), " to ".join(map(pts, est[s]["range"]))]
+                     for s in sorted(est, key=lambda s: -est[s]["change"])], num=range(1, 7))
+
     content = f"""<title>Which subs turned political</title>
 <style>{CSS}{CSS_X}</style>
 <div class="wrap">
 <h1>Which big subs turned political</h1>
-<p class="lede">Most of big Reddit did not. Of {len(N)} large subs that aren’t about politics, {len(quiet)} stayed under 4% political in every year since 2023. {word(len(rose)).capitalize()} went up by ten points or more in two years, and they account for {pc(part)} of the total rise.</p>
+<p class="lede">Most of big Reddit did not. Going by the titles on their front pages, {len(quiet)} of {len(N)} large subs that aren’t about politics stayed under 4% political in every year since 2023. {word(len(rose)).capitalize()} went up by ten points or more in two years, and by titles they account for {pc(part)} of the total rise. Three more, r/Art, r/BlackPeopleTwitter and r/photoshopbattles, likely did too, counting what their pictures show.</p>
 <div class="fig">
-<div><b>{len(rose)} of {len(N)}</b><span>subs whose front page rose by ten points or more between winter 2023–24 and winter 2025–26</span></div>
+<div><b>{len(rose)} of {len(N)}</b><span>subs whose front page rose by ten points or more between winter 2023–24 and winter 2025–26, by their titles</span></div>
 <div><b>{pc(mean(rose, "w24"))} → {pc(mean(rose, "w26"))}</b><span>political, average of those {word(len(rose))}</span></div>
-<div><b>{pc(mean(still, "w24"))} → {pc(mean(still, "w26"))}</b><span>average of the other {len(still)}</span></div>
+<div><b>{pc(mean(still, "w24"))} → {pc(mean(still, "w26"))}</b><span>average of the other {len(still)}, by their titles</span></div>
 </div>
 </div>
 <div class="wide">
 <h2>Two winters, side by side</h2>
 <figure>{scatter(N)}
-<figcaption>Each dot is a sub: the political share of its front page, the ten highest-scoring posts of every UTC day, in December–February two years apart. Dots above the dashed line rose. The {word(len(rose))} that rose by ten points or more are named, and two high ones that didn’t. Reaction subs exist to comment on people and events, through clips, screenshots, headlines or memes. Subs about politics, the news or a country are left out.</figcaption></figure>
+<figcaption>Each dot is a sub: the political share of its front page, the ten highest-scoring posts of every UTC day, in December–February two years apart. Dots above the dashed line rose. The {word(len(rose))} that rose by ten points or more are named, and two high ones that didn’t. Everything here goes by the title; pictures follow <a href="#pictures">below</a>. Reaction subs exist to comment on people and events, through clips, screenshots, headlines or memes. Subs about politics, the news or a country are left out.</figcaption></figure>
 </div>
 <div class="wrap">
-<p><b>The rest hardly moved.</b> The other {len(still)} averaged {pc(mean(still, "w24"), 1)} in the first winter, {pc(mean(still, "w25"), 1)} in the second, around the inauguration, and {pc(mean(still, "w26"), 1)} in the third. The largest fall was {fell_:.1f} points, on r/{fell['sub']}. The {len(quiet)} that never reached 4% in a year are mostly about food, animals, games, hobbies, jokes and advice.</p>
+<p><b>By their titles, the rest hardly moved.</b> The other {len(still)} averaged {pc(mean(still, "w24"), 1)} in the first winter, {pc(mean(still, "w25"), 1)} in the second, around the inauguration, and {pc(mean(still, "w26"), 1)} in the third. The largest fall was {fell_:.1f} points, on r/{fell['sub']}. The {len(quiet)} that never reached 4% in a year are mostly about food, animals, games, hobbies, jokes and advice.</p>
 <p><b>{word(len(rea)).capitalize()} of the {word(len(rose))} are reaction subs.</b> Commenting on people and events is what they are for, so politics was always near. The other {word(len(gen))} are the surprising ones: pictures, videos, music, questions, technology and stocks.</p>
 <details><summary>Table: all {len(d["rows"])} subs, by year</summary>{t_all}</details>
+
+<h2 id="pictures">What the titles missed</h2>
+<p>A post titled “It makes sense !” can be a screenshot about the president, and a label that sees only the title calls it not political. So we checked the subs where most could be hidden. Of the {len(still)} that didn’t rise, {len(q_subs)} had a front page of at least half pictures last winter. <a href="memes.html">r/memes</a> had been measured from its images before ({pc(mem["w24"]["share"])} to {pc(mem["w26"]["share"])}). From the other {len(q_subs) - 1}, Claude, an AI model, looked at {q_read:,} front-page pictures, {q_read - 16 * len(q_photo):,} of them in mixed order and without being told the sub or the date.</p>
+<p><b>Three had likely risen by ten points or more after all.</b> r/BlackPeopleTwitter went from about {pc(by("BlackPeopleTwitter", "w24"))} political to about {pc(by("BlackPeopleTwitter", "w26"))}, of which its titles had shown only part, and r/Art from about {pc(by("Art", "w24"))} to about {pc(by("Art", "w26"))}. r/photoshopbattles went from about {pc(by("photoshopbattles", "w24"))} to about {pc(by("photoshopbattles", "w26"))}, though it removes so much that only about two posts a day of its front page last winter were ever seen.</p>
+<p>On r/Art it may have been one winter’s news. We found {q_found("Art")[0]} political pictures under its other titles. Six are about ICE, and six are from January 2026, the month of the killings in Minneapolis. Its titles, which had risen a little too, were quiet again from March. For all of these subs we only have titles after February 2026; no later pictures were read.</p>
+<p><b>Four more we can’t settle.</b> r/greentext and r/dankmemes rose by about ten points, and the sample is too small to say which side of the line they are on. On r/comics clearly more of the single pictures were political than before, but {pc(q_subs["comics"]["w26"]["closed"] / q_subs["comics"]["w26"]["pic"])} of its picture posts last winter hold several, and those we couldn’t open. r/insanepeoplefacebook was political already, about {pc(by("insanepeoplefacebook", "w24"))} in the first winter, and may or may not have risen further.</p>
+<p><b>r/WhitePeopleTwitter was already there in the first winter.</b> By its titles about half of its front page is political. With the pictures read it was about {pc(by("WhitePeopleTwitter", "w24"))} then and {pc(by("WhitePeopleTwitter", "w26"))} last winter.</p>
+<p><b>The other {len(q_subs) - 9} stay among the subs that didn’t rise.</b> On {word(len(q_none))} of them we found nothing political under the titles labeled not political. {word(len(q_photo)).capitalize()} of those post plain photos, such as r/cats, r/food and r/EarthPorn. On {lst([f"r/{s}" for s in sorted(q_some, key=str.lower)])} it was one or two pictures of {q_found(q_some[0])[1]}. r/HolUp and r/HistoryMemes hardly moved. r/gifs and r/BrandNewSentence may have risen by a few points; ten is unlikely.</p>
+<details><summary>Table: the twelve subs read in both winters</summary>{t_quiet}<p class="mut">Political share of the front page. We read {est["Art"]["w24"]["hidden"][1]} pictures a sub from the first winter and {est["Art"]["w26"]["hidden"][1]} from the last, all with titles labeled not political, and on five subs twenty more with political ones. Posts that aren’t pictures keep their title’s label. Posts holding several pictures couldn’t be opened and are counted as if they hid as much as single ones. If they hide nothing, r/comics rises by {100 * qr["closed_nothing"]["comics"]["change"]:.0f} points instead of {100 * est["comics"]["change"]:.0f}; on the others it changes little. Posts removed with hardly a vote are left out, so the title shares can differ from the table above. The range covers the luck of the draw, not mistakes in reading. On r/HistoryMemes pictures about wars and rulers of the past, which are most of it, are not counted as political here.</p></details>
 </div>
 <div class="wide">
 <h2>When it happened</h2>
@@ -385,7 +424,7 @@ def main():
 </div>
 <div class="wrap">
 <p><b>The reaction subs turned together, during the 2024 campaign and the inauguration.</b> They averaged {pc(mean(rea, "w24"))} in the first winter, {pc(mean(rea, "w25"))} in the second and {pc(mean(rea, "w26"))} in the third; {"all" if len(early) == len(rea) else word(len(early))} {word(len(rea)) if len(early) == len(rea) else ""} had made at least half of their rise by the second. r/pics moved with them. The other general subs each have their own date.</p>
-<p><b>Two more rose outside this comparison.</b> r/SipsTea was at {pc(sips["w26"]["share"])} in the last winter and {pc(sips["s26"]["share"])} from March to August 2026, after its moderators dropped a no-politics rule (<a href="#sipstea">below</a>). <a href="me_irl.html">r/me_irl</a>, read from its images, went from {pc(irl["w24"]["share"])} to {pc(irl["w26"]["share"])}, and to {pc(irl["s26"]["share"])} in the same spring and summer.</p>
+<p><b>Two others rose outside this comparison.</b> r/SipsTea was at {pc(sips["w26"]["share"])} in the last winter and {pc(sips["s26"]["share"])} from March to August 2026, after its moderators dropped a no-politics rule (<a href="#sipstea">below</a>). <a href="me_irl.html">r/me_irl</a>, read from its images, went from {pc(irl["w24"]["share"])} to {pc(irl["w26"]["share"])}, and to {pc(irl["s26"]["share"])} in the same spring and summer.</p>
 
 <h2>Why, where we know it</h2>
 <p>There is no single cause. In the subs we looked into we found four kinds of change, sometimes more than one at once.</p>
@@ -459,15 +498,16 @@ def main():
 <ul>
 <li>Ten points is a line we chose. At five points it would be {stats["5pt"]} subs, at fifteen {stats["15pt"]}. r/stocks, r/technology and r/ThatsInsane are just above it and {lst(["r/" + r["sub"] for r in near])} just below, both at {100 * near[0]['change']:.1f}; the data can’t say for sure which side of the line those five are on.</li>
 <li>These are not Reddit’s {len(d["rows"])} largest subs in order. They are large subs with enough posts for a daily top ten, chosen over several rounds, and subs that are political by charter were mostly left out.</li>
-<li>Titles miss politics in images and songs. r/memes reads {pc(R["memes"]["w26"]["share"])} by its titles and {pc(mem["w26"]["share"])} by its images, so other image subs may be undercounted too. On five reaction subs {eye_n} front-page pictures were looked at one by one, by Claude, an AI model, and the titles had found only {pc(eye_found)} of the political ones (<a href="reaction.html">more</a>).</li>
-<li>The daily ten includes removed posts, since many were seen before they went. But on a small sub that removes a lot, posts taken down with hardly a vote fill the empty places. We recounted {len(un)} subs without those posts, all we can check. The {word(sum(r["sub"] in un for r in rose))} of the fourteen that we could recount all still rose by ten points or more. r/facepalm was then {pc(us("facepalm", "w26", 1))} political last winter instead of {pc(us("facepalm", "w26", 0))}, and {pc(us("facepalm", "s26", 1))} from March to August 2026 instead of {pc(us("facepalm", "s26", 0))}. {lst([f"r/{s}" for s in cross])} would pass the ten points between the winters as well, though neither rose by more than about three points between spring and summer 2023 and 2026. We left them out, since the counts above keep one measure for every sub.</li>
+<li>Titles miss politics in images and songs. r/memes reads {pc(R["memes"]["w26"]["share"])} by its titles and {pc(mem["w26"]["share"])} by its images. On five of the reaction subs that rose, {eye_n} front-page pictures were looked at one by one, by Claude, and the titles had found only {pc(eye_found)} of the political ones (<a href="reaction.html">more</a>).</li>
+<li>The check of the <a href="#pictures">subs of pictures</a> is a sample, read by an AI model and not by a person. {q_twice} pictures were read twice by separate runs: {q_same} got the same answer, and the other {word(q_twice - q_same)} were borderline to one of the two. A screenshot often shows its own date, so the readers could sometimes guess the winter. Where 36 pictures showed no politics, up to about 8% could still be political; on the subs of plain photos, with 16 each, up to about 17%. Only single pictures still online could be read, and of a GIF only the first frame, which is nearly all there is of r/gifs. Of the other {len(still) - len(q_subs)} subs that didn’t rise, {qr["list"]["no_links"]} can’t be checked, because our copy of them has no links, and on {len(still) - len(q_subs) - qr["list"]["no_links"]} pictures were less than half; politics can hide in those too.</li>
+<li>The daily ten includes removed posts, since many were seen before they went. But on a small sub that removes a lot, posts taken down with hardly a vote fill the empty places. We recounted {len(un)} subs without those posts, all we can check. The {word(sum(r["sub"] in un for r in rose))} of the fourteen that we could recount all still rose by ten points or more. r/facepalm was then {pc(us("facepalm", "w26", 1))} political last winter instead of {pc(us("facepalm", "w26", 0))}, and {pc(us("facepalm", "s26", 1))} from March to August 2026 instead of {pc(us("facepalm", "s26", 0))}. {lst([f"r/{s}" for s in cross])} would pass the ten points between the winters as well, though neither rose by more than about three points between spring and summer 2023 and 2026. They are not among the fourteen, since that count keeps one measure for every sub; r/photoshopbattles is one of the three its <a href="#pictures">pictures</a> add.</li>
 <li>r/videos’ own page was labeled by a smaller model over its whole history and reads a few points lower than here.</li>
 <li>Each winter has its own news. The last one had the killings by federal agents in Minneapolis and the release of the Epstein files.</li>
 <li>For the causes, r/pics, r/videos, r/technology, r/Music, r/AskReddit, r/PublicFreakout, r/memes and r/me_irl have a page of their own, seven reaction subs share <a href="reaction.html">one</a>, and r/SipsTea’s is told in full above. For r/stocks we checked what was sent in, its odds, removals, moderators’ posts and the written rules, and nothing deeper. Written rules don’t show what moderators actually remove, as r/facepalm shows.</li>
 </ul>
 
 <h2>In one line</h2>
-<p class="verdict">Most big subs didn’t turn political. {word(len(rose)).capitalize()} did, and not for one reason.</p>
+<p class="verdict">Most big subs didn’t turn political. {word(len(rose)).capitalize()} did by their titles, likely three more in their pictures, and not for one reason.</p>
 <p class="mut">Data: Arctic Shift, partly through the open-index/arctic copy; the subs’ rules from the Internet Archive. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}, corrected 2026-12-26.</p>
 </div>
 <script>{JS}</script>"""
