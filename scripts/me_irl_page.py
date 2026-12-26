@@ -8,6 +8,7 @@ import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, checks, esc, line_chart, pc, rng, table, upvoted
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/deep/me_irl.json")
@@ -141,6 +142,7 @@ def main():
                       'Memes show the other side in order to mock it, so the side shown here comes from a second pass that asks only which side the image takes, image by image'
                       + (f'; on the {st[0]} political images audited by eye it matched the audit on {st[1]} (the first pass on {st[2]}).' if st else '.'))
 
+    gone = late_rates("me_irl")
     content = f"""<title>r/me_irl, in depth</title>
 <style>{CSS}</style>
 <div class="wrap">
@@ -186,7 +188,7 @@ def main():
 <details><summary>Table: crowd co-activity, 400 posters per half-year</summary>{t_crowd}</details>
 
 <h2>What gets removed</h2>
-<p>The archive records removals from late 2019. Since January 2024 the sub has restricted who may post (approved users, then accounts at least 90 days old) against bots. Front-page removals are recorded in number only for 2020–24; in 2021–24 political front-page posts were removed more often than others (significantly in 2021 and 2024); from 2025 almost no front-page removals are recorded for either, as on r/pics, which may be how the archive captures late removals rather than moderation.</p>
+<p>The archive records removals from late 2019. Since January 2024 the sub has restricted who may post (approved users, then accounts at least 90 days old) against bots. Front-page removals are recorded in number only for 2020–24; in 2021–24 political front-page posts were removed more often than others (significantly in 2021 and 2024); from 2025 almost none are recorded for either. That is the archive, which stopped recording removals that come late: {BOT} saw at least {pc(gone["all"]["all_"])} of this sub’s front page go between December 2023 and February 2026.</p>
 <details><summary>Table: removal by year</summary>{t_mod}</details>
 
 <h2>How this was measured</h2>

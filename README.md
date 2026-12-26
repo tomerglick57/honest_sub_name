@@ -251,13 +251,15 @@ all of it:
 | page | built by | source |
 |---|---|---|
 | `docs/index.html` | `scripts/build_site.py` | headline figures from `data/out/pics_monitor.json` |
-| `docs/overview.html` | `scripts/overview_page.py` | `data/out/overview.json` (`scripts/overview_series.py`, every screened sub) |
+| `docs/overview.html` | `scripts/overview_page.py` | `data/out/overview.json` (`scripts/overview_series.py`, every screened sub), `data/out/votes.json` (`scripts/vote_series.py`), `data/out/late_removals.json` (`scripts/late_removals.py`, which most deep dives read too) |
 | `docs/pics_monitor.html` | `scripts/pics_monitor.py` | `data/out/pics_monitor.json` |
 | `docs/me_irl.html` | `scripts/me_irl_page.py` | `data/out/deep/me_irl.json` (`scripts/deep_series.py me_irl`) |
 | `docs/memes.html` | `scripts/memes_page.py` | `data/out/deep/memes.json` (`scripts/deep_series.py memes`) |
 | `docs/videos.html` | `scripts/videos_page.py` | `data/out/deep/videos.json` (`scripts/deep_series.py videos`) |
 | `docs/technology.html` | `scripts/technology_page.py` | `data/out/deep/technology.json` (`scripts/word_filter.py technology`) |
 | `docs/music.html` | `scripts/music_page.py` | `data/out/deep/Music.json` (`scripts/music_series.py`, from the mirror's months) |
+| `docs/askreddit.html` | `scripts/askreddit_page.py` | `data/out/deep/AskReddit.json` (`scripts/askreddit_series.py`, from the mirror's months and the Internet Archive's copies of the sub's page) |
+| `docs/publicfreakout.html` | `scripts/freakout_page.py` | `data/out/deep/PublicFreakout.json` (`scripts/freakout_series.py`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -325,6 +327,43 @@ and the subs its posters are compared with; about 10 minutes and 0.5 GB):
 python3 scripts/census_mirror.py --out DIR --extra author url link_flair_text -- Music aww mildlyinteresting AskReddit \
     politics Conservative democrats Libertarian PoliticalHumor worldpolitics Political_Revolution conspiracy PublicFreakout
 python3 scripts/music_series.py --store DIR && python3 scripts/music_page.py
+```
+
+The r/AskReddit deep dive uses the same `--store` folder's months (`STORE` in
+`scripts/music_series.py`) and, for removals and for the months after February
+2026, the Internet Archive's daily copies of `old.reddit.com/r/AskReddit/`,
+saved as `<time stamp>.html.gz` (`STORED` in `scripts/archived_pages.py`):
+
+```bash
+LMS_BASE=http://<host>:1234 LMS_MODEL=google/gemma-4-26b-a4b-qat python3 scripts/archived_pages.py AskReddit_old AskReddit_pages
+python3 scripts/sidebar_rules.py                                      # when the rules beside the page changed
+python3 scripts/askreddit_series.py && python3 scripts/askreddit_missing.py && python3 scripts/askreddit_page.py
+```
+
+The r/PublicFreakout deep dive needs nothing new, only the screening's posts and
+labels, `votes.json` (`scripts/vote_series.py`) and `late_removals.json` (below):
+
+```bash
+python3 scripts/freakout_series.py && python3 scripts/freakout_page.py
+```
+
+The months after February 2026, for the subs whose data stops there: copies of
+their own pages, last winter against June to August, and r/Music by month:
+
+```bash
+export LMS_BASE=http://<host>:1234 LMS_MODEL=google/gemma-4-26b-a4b-qat
+python3 scripts/archived_pages.py late late_pages && python3 scripts/archived_pages.py winter winter_pages
+python3 scripts/archived_pages.py Music_old Music_pages && python3 scripts/archived_pages.py Music_rules Music_pages
+python3 scripts/late_pages.py && python3 scripts/sidebar_rules.py     # then music_page.py, technology_page.py, overview_page.py
+```
+
+Posts taken down after they had risen, for every screened sub. The archive's own
+marks miss nearly all of these from 2024 on, so they come from the lists of a bot
+that reports what vanishes from r/all (`BOT` in the script):
+
+```bash
+python3 scripts/census_mirror.py --out DIR --extra author url link_flair_text -- undelete longtail
+python3 scripts/late_removals.py                                      # 5 minutes; after overview_series.py
 ```
 
 The r/me_irl and r/memes deep dives, from images instead of titles (r/memes

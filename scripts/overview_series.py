@@ -13,7 +13,11 @@ for, on titles with a political word (music_series.is_politics):
          a removed post cannot make it, so removals lower it
 and, where the census has them, how many of each kind moderators removed.
 r/facepalm gets the same count by day around the day it changed, and r/SipsTea a
-before-and-after around the week its written rule changed (rule_change).
+before-and-after around the week its written rule changed (rule_change). For
+r/therewasanattempt the front page is split into videos and pictures, before its
+ban on screenshots was dropped (23 June 2023) and in the last winter (formats).
+r/MurderedByWords dropped a no-politics rule in summer 2024; it is counted beside
+r/clevercomebacks, the same kind of sub, which never had one (twins).
 
 Usage: nice python3 scripts/overview_series.py
 """
@@ -40,6 +44,9 @@ GATE = ("facepalm", "2025-01-01", "2025-02-06", "2025-03-31")  # first day, the 
 # r/SipsTea: the first Monday after its no-politics rule was replaced (archived copies of 15 February and 1 March
 # 2026), six months on each side, and the full months since every new post waits for a moderator (19 June 2026)
 RULE = {"sub": "SipsTea", "change": "2026-03-02", "before": ("2025-09", "2026-02"), "after": ("2026-03", "2026-08"), "queue": ("2026-07", "2026-09")}
+FORMATS = {"sub": "therewasanattempt", "before": ("2023-01", "2023-05"), "after": WINTERS["w26"]}
+# r/MurderedByWords' "No politics" is in the archived copy of 17 July 2024 and gone from the next readable one, 22 August
+TWINS = {"subs": ("MurderedByWords", "clevercomebacks"), "with": ("2024-01-01", "2024-07-17"), "without": ("2024-08-22", "2024-12-31")}
 IMAGES = ["me_irl", "memes"]                 # measured from their images (scripts/deep_series.py)
 # every alternative of music_series.POLITICS contains one of these; the check is ~8x cheaper than the pattern
 STEMS = ("trump", "maga", "harris", "kamala", "biden", "white house", "vance", "kennedy cent", "republican", "democrat", "gop", "elon", "musk",
@@ -76,6 +83,37 @@ def gate_days():
             w = "w" if political_word(p["title"]) else "o"
             c[w] += 1; c["mod_" + w] += str(p.get("removed_by_category")) == "moderator"
     return {"sub": sub, "first": first, "change": change, "last": last, **{k: dict(v) for k, v in out.items()}}
+
+
+def formats():
+    lab = labels(pathlib.Path(f"data/out/frontpage/{FORMATS['sub']}.labels.jsonl"))
+    out = {"before": Counter(), "after": Counter()}
+    for f in sorted(pathlib.Path("data/census", FORMATS["sub"]).glob("*.zst")):
+        for k, c in out.items():
+            if FORMATS[k][0] <= f.name[:7] <= FORMATS[k][1]:
+                for p in (p for day in top_of_days(read_posts(f), 10).values() for p in day):
+                    url = str(p.get("url"))  # not the domain field: some videos carry another one
+                    t = "video" if "v.redd.it" in url else "picture" if re.search(r"//(i\.redd\.it|i\.imgur\.com|imgur\.com)/|/gallery/", url) else "other"
+                    c[t] += 1; c[t + "_pol"] += lab[p["id"]] != "O"
+    return FORMATS | {"counts": {k: dict(c) for k, c in out.items()}}
+
+
+def twins():
+    out = {}
+    for sub in TWINS["subs"]:
+        lab, c = labels(pathlib.Path(f"data/out/frontpage/{sub}.labels.jsonl")), {k: Counter() for k in ("with", "without")}
+        for f in sorted(pathlib.Path("data/census", sub).glob("2024-*.zst")):
+            ps = list(read_posts(f))
+            top = {p["id"] for day in top_of_days(ps, 10).values() for p in day}
+            for p in ps:
+                k = next((k for k in c if TWINS[k][0] <= day_of(p).isoformat() <= TWINS[k][1]), None)
+                if k:
+                    w = "w" if political_word(p["title"]) else "o"
+                    c[k][w] += 1; c[k]["mod_" + w] += str(p.get("removed_by_category")) == "moderator"
+                    if p["id"] in top:
+                        c[k]["fp"] += 1; c[k]["fp_pol"] += lab[p["id"]] != "O"
+        out[sub] = {k: dict(v) for k, v in c.items()}
+    return TWINS | {"counts": out}
 
 
 def rule_change():
@@ -179,7 +217,7 @@ def main():
         images[sub] = {"months": {m["month"]: m["fp_share"] for m in ms}, **{k: pool([m | {"fp_pol": m["fp_share"] * m["fp_n"]} for m in ms], a, b) for k, (a, b) in WINDOWS.items()}}
     OUT.write_text(json.dumps({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
                                "winters": WINTERS, "springs": SPRINGS, "rows": rows, "monthly": monthly,
-                               "gate": gate_days(), "rule": rule_change(), "images": images}, ensure_ascii=False))
+                               "gate": gate_days(), "rule": rule_change(), "formats": formats(), "twins": twins(), "images": images}, ensure_ascii=False))
     print(f"{len(rows)} subs, {len(jobs)} months of posts, {sum(r['rose'] for r in rows if r['kind'] != 'topical')} rose -> {OUT}")
 
 

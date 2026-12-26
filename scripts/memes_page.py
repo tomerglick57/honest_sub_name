@@ -9,6 +9,7 @@ import collections, json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, checks, esc, line_chart, pc, rng, table, upvoted
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/deep/memes.json")
@@ -184,6 +185,7 @@ def main():
                   + ", ".join(f'{e["k"]} of {e["n"]} in {e["name"]}' for e in eras[:-1]) + f' and {eras[-1]["k"]} of {eras[-1]["n"]} in {eras[-1]["name"]}'
                   + f', and {miss_k} of its {miss_n} not-political calls were political. Most of its wrong political calls ({wrong_p} of {wrong}) were P, political with no US side, among them Elon Musk’s Area 51 tweet, a Canada Day meme and a joke about working from home; the model also read a “Joe Mama” joke and the Amber Heard trial as right-leaning.')
 
+    gone = late_rates("memes")
     content = f"""<title>r/memes, in depth</title>
 <style>{CSS}</style>
 <div class="wrap">
@@ -235,7 +237,7 @@ def main():
 <details><summary>Table: crowd co-activity, 400 posters per half-year</summary>{t_crowd}</details>
 
 <h2>What gets removed</h2>
-<p>The archive records removals from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 almost no front-page post was removed, political or not, while {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions were; as on r/pics and r/me_irl, that may be how the archive captures late removals rather than a change in moderation.</p>
+<p>The archive records removals from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 the archive marks almost no front-page post as removed, political or not, while it marks {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions. That is the archive, which stopped recording removals that come late, not the moderators: {BOT} saw at least {pc(gone["all"]["all_"])} of the front page go between December 2023 and February 2026.</p>
 <details><summary>Table: removal by year</summary>{t_mod}</details>
 
 <h2>How this was measured</h2>

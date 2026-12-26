@@ -373,7 +373,7 @@ h1{font-size:2.4rem;font-weight:600;line-height:1.15}
 .lede{max-width:62ch;color:var(--mut);margin:.9rem 0 0}
 .lede strong{color:var(--ink)}
 header.top{padding:1.5rem 0 2.2rem;border-bottom:1px solid var(--line)}
-.stats{display:flex;gap:2.2rem;margin-top:1.4rem;font-family:"IBM Plex Mono",monospace}
+.stats{display:flex;flex-wrap:wrap;gap:1rem 2.2rem;margin-top:1.4rem;font-family:"IBM Plex Mono",monospace}
 .stats b{font-size:1.5rem;font-weight:500;display:block}
 .stats span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 h2{font-size:1.45rem;font-weight:600;margin:2.6rem 0 .4rem}

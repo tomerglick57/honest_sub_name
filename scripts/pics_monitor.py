@@ -6,9 +6,10 @@ title reaches the DOM through textContent only.
 
 Usage: python3 scripts/pics_monitor.py [out.html]   (default data/out/pics_monitor.html)
 """
-import datetime as dt, json, pathlib, statistics, sys
+import datetime as dt, json, pathlib, re, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from honest_sub.late import late_rates
 from honest_sub.site import publish
 from honest_sub.slant import fisher_exact_two_sided
 
@@ -23,6 +24,20 @@ REACTION = {"facepalm", "PublicFreakout", "MurderedByWords", "clevercomebacks", 
             "insanepeoplefacebook", "NonPoliticalTwitter", "BrandNewSentence", "WatchPeopleDieInside"}
 # screened subs about politics, the news or a country: politics is the subject, not a finding
 TOPICAL = {"democrats", "Libertarian", "Conservative", "politics", "news", "worldnews", "europe", "Israel", "Palestine", "conspiracy"}
+
+
+
+def written_rules():
+    """The rules beside the page, one copy a month (scripts/sidebar_rules.py): how many copies, none naming politics, and the
+    first and last month of the version that was up in January 2025"""
+    f = pathlib.Path("data/out/sidebar_rules.json")
+    v = json.loads(f.read_text()).get("pics") if f.exists() else None
+    if not v:
+        return None
+    assert not any(re.search(r"politi|trump|election", x, re.I) for y in v for x in y["lines"])
+    up = next(y for y in v if y["first"] <= "20250120" <= y["last"])
+    month = lambda d: dt.date(int(d[:4]), int(d[4:6]), 1).strftime("%B %Y")
+    return {"copies": sum(y["copies"] for y in v), "first": month(up["first"]), "last": month(up["last"])}
 
 
 def pooled(rows, num, den):
@@ -107,6 +122,7 @@ def kpis(d):
         "fp_recent": pooled(fp, "fp_pol", "fp_n"),
         **streak(d),
         **removal_2223(months),
+        "late": late_rates("pics"), "rules": written_rules(),
         **crowd(months, last),
         "sub_base": pooled([r for r in base if r.get("sub_share") is not None], "sub_pol", "sub_n"),
         "sub_recent": pooled([r for r in recent if r.get("sub_share") is not None], "sub_pol", "sub_n"),
@@ -891,11 +907,13 @@ if (D.vote && D.vote.deciles && D.vote.deciles['ADV-R']) {
   crosshair(svg, h, [{name: 'political front-page posts removed (quarter)', vals: a, fmt: v => pc(v, 1), color: 'var(--ink)'},
                      {name: 'other front-page posts removed (quarter)', vals: b, fmt: v => pc(v, 1), color: 'var(--comp)'},
                      {name: 'all submissions removed', vals: all, fmt: v => pc(v, 1), color: 'var(--muted)'}], mlabel);
-  const r2 = K.rm2223;
-  setText('h-mods', r2 ? `Moderators removed political top posts more often in 2022–23 — then front-page removals all but stopped` : 'Moderators: what happened to posts that reached the top');
-  setText('c-mods', `Share of front-page posts later removed by moderators, political vs everything else, per quarter; the shaded area is the share of all submissions removed.` +
+  const r2 = K.rm2223, lt = K.late, ru = K.rules;
+  setText('h-mods', r2 ? `Political top posts were taken down more often than others in 2022–23, and again since 2025` : 'Moderators: what happened to posts that reached the top');
+  setText('c-mods', `Share of front-page posts the archive marks as removed by moderators, political vs everything else, per quarter; the shaded area is the share of all submissions.` +
     (r2 ? ` In 2022–23, ${pc(r2.pol, 1)} of political front-page posts were removed against ${pc(r2.non, 1)} of the rest (odds ratio ${r2.or.toFixed(1)}, p = ${r2.p.toExponential(0)}).` : '') +
-    ` From 2024 the archive records almost no front-page removals, political or not, while removal of all submissions climbed toward half. The archive may capture late removals less completely for recent posts, so compare political with other within a year, not across years.`);
+    ` The lines fall to almost nothing in the second half of 2023. That probably isn’t moderators stopping: by the end of that year the archive marked few of the posts removed after they had risen, and since April 2024 hardly any.` +
+    (lt ? ` A bot that lists posts vanishing from Reddit’s overall top thousand shows it: since the inauguration in January 2025, up to February 2026, ${pc(lt.after.pol, 1)} of political front-page posts were taken down (${lt.after.k_pol} of ${lt.after.n_pol.toLocaleString('en-US')}), against ${pc(lt.after.oth, 1)} of the rest. From December 2023 to the inauguration there was hardly a difference, ${pc(lt.before.pol, 1)} against ${pc(lt.before.oth, 1)}. The bot misses some, and it listed fewer posts from November 2024 on, so compare political with the rest, not one period with another.` : '') +
+    (ru ? ` No change of rule explains the rise: the rules beside the page said nothing about politics in any of ${ru.copies} monthly copies from January 2023 to August 2026, and kept the same words from ${ru.first} to ${ru.last}.` : ''));
 }
 
 /* ---------- method ---------- */

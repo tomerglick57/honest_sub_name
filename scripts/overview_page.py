@@ -1,16 +1,24 @@
-"""Build the overview page from data/out/overview.json (scripts/overview_series.py):
+"""Build the overview page from data/out/overview.json (scripts/overview_series.py),
+data/out/votes.json (scripts/vote_series.py) and data/out/deep/AskReddit.json
+(scripts/askreddit_series.py):
 data/out/overview.html bare, docs/overview.html on the site. Charts and tables:
 honest_sub/deep_page.py; the scatter and the month grid are drawn here.
 
 Usage: python3 scripts/overview_page.py
 """
 import json, math, pathlib, statistics, sys
+from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, esc, line_chart, pc, rng, table
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/overview.json")
+VOTES = pathlib.Path("data/out/votes.json")
+ASK = pathlib.Path("data/out/deep/AskReddit.json")
+PAGES = pathlib.Path("data/out/late_pages.json")
+LATE = pathlib.Path("data/out/late_removals.json")
 OUT = pathlib.Path("data/out/overview.html")
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 mth = lambda k: f"{MONTHS[int(k[5:]) - 1]} {k[:4]}"
@@ -18,7 +26,8 @@ RISE = 0.10  # overview_series.RISE
 WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"]
 word = lambda n: WORDS[n] if n < len(WORDS) else str(n)
 KIND = {"general": "general or one subject", "reaction": "reaction", "topical": "politics or a country"}
-LINK = {"pics": "pics_monitor.html", "videos": "videos.html", "technology": "technology.html", "Music": "music.html",
+LINK = {"pics": "pics_monitor.html", "videos": "videos.html", "technology": "technology.html", "Music": "music.html", "AskReddit": "askreddit.html",
+        "PublicFreakout": "publicfreakout.html",
         "me_irl": "me_irl.html", "memes": "memes.html"}
 # where a label on the scatter goes: dx, dy, anchor (hand-placed so none overlap)
 PLACE = {"clevercomebacks": (9, 1, "start"), "AdviceAnimals": (-9, 2, "end"), "MurderedByWords": (9, 8, "start"), "facepalm": (9, 6, "start"),
@@ -42,6 +51,38 @@ EVENTS = [("2024-07-13", "Trump is shot at a rally in Pennsylvania; eight days l
 SIPS_RULE = [("15 February 2026", "20260215175411", "No Politics. Political posts and comments are not allowed on this subreddit."),
              ("1 March 2026", "20260301015326", "Non-Funny Political Posts. All political posts must have a funny or lighthearted aspect to them, no combat footage or posts that push a political statement or agenda please."),
              ("9 June 2026", "20260609004819", "Political Posts Limit. Political posts may be limited by mods, no combat footage or posts that push a serious political statement or agenda please.")]
+# the written rules of thirteen of the subs that rose, from the same archive: sub, what they say on politics, the copies linked
+wb = lambda sub, ts, day: f'<a style="white-space:nowrap" href="https://web.archive.org/web/{ts}/https://{"old" if sub in OLD_LAYOUT else "www"}.reddit.com/r/{sub}/">{day}</a>'
+WRITTEN = [("facepalm", "“No posts about politicians being politicians” and “No posts attacking a political party or side”. Still there on 21 August 2025, gone by 15 October.",
+            [("20250115174655", "15 Jan 2025"), ("20250821044745", "21 Aug 2025"), ("20251015032218", "15 Oct 2025")]),
+           ("AskReddit", "Nothing. The nearest is a ban on loaded questions. The same words from January 2024 to March 2026.",
+            [("20250115034840", "15 Jan 2025"), ("20250310013907", "10 Mar 2025"), ("20260311200358", "11 Mar 2026")]),
+           ("PublicFreakout", "Nothing. The same words from July 2024 to August 2025.",
+            [("20240715003224", "15 Jul 2024"), ("20250802000911", "2 Aug 2025")]),
+           ("therewasanattempt", "No limit on political posts, though two rules take a side, against supporting “Apartheid crimes” and against “bootlicking cops”. The same words from July 2024 to July 2025. A ban on social media screenshots was still there on 30 September 2023 and gone by 15 December.",
+            [("20230930073123", "30 Sep 2023"), ("20231215041628", "15 Dec 2023"), ("20250731114040", "31 Jul 2025")]),
+           ("ThatsInsane", "Nothing. Small changes in September 2024 and by July 2025, none about politics.",
+            [("20230902120653", "2 Sep 2023"), ("20250310190021", "10 Mar 2025"), ("20260309110239", "9 Mar 2026")]),
+           ("MurderedByWords", "“No politics. Posts about politics or relating to a United States politician are not allowed.” Still there on 17 July 2024, gone by 22 August.",
+            [("20230809030643", "9 Aug 2023"), ("20240717052014", "17 Jul 2024"), ("20240822100144", "22 Aug 2024")]),
+           ("clevercomebacks", "No limit on politics as such. Moderators may thin out repeats, for instance when “some politician tweets something incredibly stupid”. That rule has the same words from July 2023 to March 2026.",
+            [("20230714160956", "14 Jul 2023"), ("20240715225929", "15 Jul 2024"), ("20260310133310", "10 Mar 2026")]),
+           ("nottheonion", "Nothing. The same two rules from January 2024 to March 2026.",
+            [("20240114070639", "14 Jan 2024"), ("20260306020157", "6 Mar 2026")]),
+           ("AdviceAnimals", "Nothing. The same eleven rules from July 2023 to December 2025.",
+            [("20230715002118", "15 Jul 2023"), ("20240716105246", "16 Jul 2024"), ("20251222025743", "22 Dec 2025")]),
+           ("stocks", "“Stay on topic”: stocks and investment, with “geopolitical or corporate events indicating risks”. Anything else can be removed. The same rules from July 2023 to March 2026.",
+            [("20230711050806", "11 Jul 2023"), ("20260307023651", "7 Mar 2026")]),
+           ("Music", "“Statements and actions by musicians not relevant to their musical work are not allowed.” Loosened on 30 January and 18 May 2025, and by 9 June on the older version of the page. Since 17 October it’s firmer again: “music connection required”.",
+            [("20250103034042", "3 Jan 2025"), ("20250301175855", "1 Mar 2025"), ("20251101065745", "1 Nov 2025")]),
+           ("technology", "Politics “must be sufficiently within the context of technology”. The same demand from January 2023 to August 2026. The list of held title words isn’t mentioned.",
+            [("20230107155732", "7 Jan 2023"), ("20250602111654", "2 Jun 2025"), ("20260801131345", "1 Aug 2026")]),
+           ("pics", "Nothing. The same words from August 2023 to April 2026.",
+            [("20230801015358", "1 Aug 2023"), ("20250101000008", "1 Jan 2025"), ("20260401002658", "1 Apr 2026")])]
+# read from the old layout's sidebar (scripts/sidebar_rules.py), so the links go there
+OLD_LAYOUT = {"technology", "pics"}
+
+FACE_POST, MBW_POST = "1ik8n8w", "1gkvp1l"  # moderators' posts of 7 February 2025 and 6 November 2024
 
 
 def scatter(rows):
@@ -129,17 +170,17 @@ def main():
 
     CAUSE = {
         "videos": "Moderators paused the no-politics rule on 18 September 2025.",
-        "Music": "Articles replaced talk threads, then the articles turned political. Why the votes moved isn’t known.",
+        "Music": "Articles replaced talk threads, then the articles turned political. The moderators loosened a rule against off-topic statements in 2025, after a first jump; the largest came later. Why the votes moved isn’t known.",
         "pics": "New, politically active posters from 2024; the regulars followed.",
-        "AskReddit": "Since the week of the inauguration, political questions reach the front page several times as easily as others.",
+        "AskReddit": "Since the week of the inauguration, political questions reach the front page several times as easily as others. No written rule changed, and moderators still take many of them down.",
         "technology": "Rose from October 2024; fell when “Trump” joined a list of held title words on 14 September 2025.",
         "stocks": "Waves that follow the news: tariffs, then the war with Iran and oil.",
-        "facepalm": "Moderators stopped removing politics more than other posts on about 6 February 2025.",
+        "facepalm": "Moderators stopped applying a rule against political posts on about 6 February 2025. The rule itself stayed up until the autumn.",
         "PublicFreakout": "More politics sent in, and better odds for it.",
-        "therewasanattempt": "More politics sent in, and better odds for it.",
+        "therewasanattempt": "More politics sent in, and better odds for it. Most of it is pictures, since a ban on screenshots was dropped in 2023.",
         "ThatsInsane": "More politics sent in, and better odds for it, though still below other posts’.",
         "clevercomebacks": "More politics sent in, at the same odds.",
-        "MurderedByWords": "More politics sent in, at the same odds.",
+        "MurderedByWords": "More politics sent in, at the same odds. A no-politics rule was dropped in summer 2024. A sub without one rose at the same time.",
         "nottheonion": "More politics sent in, at the same odds.",
         "AdviceAnimals": "More politics sent in, at lower odds than before.",
     }
@@ -181,14 +222,11 @@ def main():
                   [[k, f'{fac[k]["sent"]:,}', f'{fac[k]["sent_w"]:,}', pc(fw(k)), pc(fo(k))] for k in fk], num=(1, 2, 3, 4))
     before, after = [k for k in ak if k < "2025-01"], [k for k in ak if k >= "2025-01"]
     pool = lambda ks, a, b: sum(ask[k][a] for k in ks) / sum(ask[k][b] for k in ks)
-    held = [k for k in fk if "2024-01" <= k <= "2025-01"]
     open_ = [k for k in fk if "2025-03" <= k <= "2025-08"]
     g = d["gate"]; gr = lambda w, k: g[w]["mod_" + k] / g[w][k]
-    r14 = lambda s: R[s]["w26"]["share"]
     early = [r for r in rea if (r["w25"]["share"] - r["w24"]["share"]) / r["change"] >= 0.5]
     grow = [sent(r, "w26") / sent(r, "w24") for r in rose]
     base = [sent(r, "w26") / sent(r, "w24") for r in still if r["w24"]["sent_w"] >= 30]
-    same = [r["sub"] for r in rose if mv[r["sub"]] == 0]
     spr = [r for r in rose if r["spring_change"] is not None]
     held_up = [r for r in spr if r["spring_change"] >= 0.10]
     faded = [r for r in spr if r["spring_change"] < 0.10]
@@ -196,6 +234,39 @@ def main():
     even = [s for s in ("PublicFreakout", "therewasanattempt")
             if all(R[s][w]["mod_w"] / R[s][w]["sent_w"] <= (R[s][w]["mod"] - R[s][w]["mod_w"]) / (R[s][w]["sent"] - R[s][w]["sent_w"]) + 0.015 for w in ("w24", "w25", "w26"))]
     assert len(even) == 2
+    # posts taken down after they had risen, from the r/undelete bot (scripts/late_removals.py): the rises without them
+    gone = {s: late_rates(s)["after"] for s in ("AskReddit", *even)}
+    L = json.loads(LATE.read_text())["subs"]
+    # the subs' own pages, as the Internet Archive saved them, for what our archive hasn't got since February 2026
+    pages = json.loads(PAGES.read_text())
+    on_page = lambda s, y: (lambda v: sum(x["pol"] for x in v) / sum(x["posts"] for x in v))([x for m, x in pages["monthly"][s].items() if f"{y}-03" <= m <= f"{y}-08"])
+    pw = {s: {k: x[k]["pol"] / x[k]["posts"] for k in ("winter", "summer")} for s, x in pages["subs"].items()}
+    calm = [s for s in pw if R[s]["kind"] != "topical" and R[s]["w26"]["share"] < RISE]
+    eased = sorted((s for s, x in pages["subs"].items() if x["range"][1] < 0 and x["change"] <= -0.05), key=lambda s: pages["subs"][s]["change"])
+    up = max(calm, key=lambda s: pages["subs"][s]["change"])
+    assert up == "soccer" and all(pages["subs"][s]["change"] < 0.05 and pw[s]["summer"] < RISE for s in calm), [(s, pw[s]) for s in calm if pw[s]["summer"] >= RISE]
+    assert all(on_page(s, 2024) < on_page(s, 2026) < on_page(s, 2025) for s in ("Music", "AskReddit")), [(s, y, on_page(s, y)) for s in ("Music", "AskReddit") for y in (2024, 2025, 2026)]
+
+    def left(s, w):  # the winter's political share of the front page without the posts the bot saw go
+        c = Counter()
+        for m in {"w24": ("2023-12", "2024-01", "2024-02"), "w26": ("2025-12", "2026-01", "2026-02")}[w]:
+            c.update(L[s].get(m, {}))
+        return (c["pol"] - c["gone_pol"]) / (c["fp"] - c["gone"])
+    # is a political post that has risen taken down more often than another, on subs that aren't about politics or a country?
+    od = {s: x for s, x in json.loads(LATE.read_text())["odds"].items() if s in R and R[s]["kind"] != "topical" and x["n"][1] >= 100}
+    of = lambda s: (od[s]["n"][0] / od[s]["n"][1], od[s]["n"][2] / od[s]["n"][3])
+    down = sorted((s for s in od if od[s]["odds"] and od[s]["odds"][1] > 1), key=lambda s: -od[s]["odds"][0])
+    assert not any(x["odds"] and x["odds"][2] < 1 for x in od.values()) and down[0] == "AskReddit"
+    own = json.loads(LATE.read_text())["odds"]
+    assert all(own[s]["odds"][2] < 1 for s in ("europe", "worldnews"))
+    ruled = late_rates("videos")
+    t_gone = table(["sub", "political", "taken down", "others", "taken down", "odds", "range"],
+                   [[f"r/{s}", f'{od[s]["n"][1]:,}', pc(of(s)[0], 1), f'{od[s]["n"][3]:,}', pc(of(s)[1], 1), *([f'{od[s]["odds"][0]:.1f}', f'{od[s]["odds"][1]:.1f}\u2060–\u2060{od[s]["odds"][2]:.1f}'] if od[s]["odds"] else ["–", "–"])]
+                    for s in sorted(od, key=lambda s: -(od[s]["odds"] or [0])[0])], num=range(1, 7))
+    kept_up = {r["sub"]: left(r["sub"], "w26") - left(r["sub"], "w24") for r in d["rows"] if r["change"] is not None and r["sub"] in L}
+    assert {s for s, v in kept_up.items() if v >= RISE} == {r["sub"] for r in d["rows"] if r["rose"]}
+    most = max((r["sub"] for r in rose), key=lambda s: R[s]["change"] - kept_up[s])
+    assert most == "AskReddit"
     lst = lambda xs: ", ".join(xs[:-1]) + " and " + xs[-1]
     near = sorted((r for r in still), key=lambda r: -r["change"])[:2]
     fell = min(N, key=lambda r: r["change"])
@@ -217,7 +288,6 @@ def main():
     wk = {k: [v[0] for w, v in ru["weeks"].items() if (w < ru["change"]) == (k == "before")] for k in ("before", "after")}
     r_sent = lambda k: rc[k]["w"] / (rc[k]["w"] + rc[k]["o"])
     r_k = lambda k, w: rc[k]["k_" + w] / rc[k][w]
-    r_held = lambda w: rc["queue"]["held_" + w] / rc["queue"][w]
     r_same = lambda k: ru["same_accounts"][k][0] / ru["same_accounts"][k][1]
     r_months = lambda r, k: [r["months"].get(m) for m in ("%d-%02d" % (y, n) for y in (2025, 2026) for n in range(1, 13)) if ru[k][0] <= m <= ru[k][1]]
     peers = []  # other subs under 10% before, both half-years complete
@@ -228,6 +298,42 @@ def main():
     assert max(wk["before"]) <= 5 and min(wk["after"]) >= 4 and statistics.mean(wk["after"]) > 9 and max(peers) < 0.05 and abs(r_k("after", "w") - r_k("after", "o")) < 0.005
     t_rule = table(["archived copy", "the rule on politics"],
                    [[f'<a href="https://web.archive.org/web/{ts}/https://www.reddit.com/r/SipsTea/">{day}</a>', esc(text)] for day, ts, text in SIPS_RULE])
+
+    t_written = "<ul>" + "".join(f'<li><b>r/{sub}:</b> {esc(text[0].lower() + text[1:])} <span class="mut">Copies: {", ".join(wb(sub, ts, day) for ts, day in links)}.</span></li>'
+                                  for sub, text, links in WRITTEN) + "</ul>"
+    late_w, late_o = sum(fac[k]["mod_w"] for k in open_) / sum(fac[k]["sent_w"] for k in open_), sum(fac[k]["mod"] - fac[k]["mod_w"] for k in open_) / sum(fac[k]["sent"] - fac[k]["sent_w"] for k in open_)
+    assert abs(late_w - late_o) < 0.01
+    # the voters: the typical post's share of upvotes before the 2024 campaign and in the last fifteen months (scripts/vote_series.py)
+    votes, askc = json.loads(VOTES.read_text()), json.loads(ASK.read_text())["counts"]
+    seen = lambda k: askc[f"{k}|w"]["seen"] / askc[f"{k}|w"]["sent"]
+    vt = votes["subs"]
+    turned = ["pics", "PublicFreakout", "therewasanattempt", "videos"]
+    vp, vo = (lambda s, i: vt[s]["political"][i]), (lambda s, i: vt[s]["others"][i])
+    mild = [s for s in ("facepalm", "clevercomebacks", "nottheonion", "technology") if abs(vp(s, 0) - vo(s, 0)) < 0.025]
+    assert all(vp(s, 0) < vo(s, 0) - 0.08 and vp(s, 1) >= vo(s, 1) and vt[s]["range"][0] > 0.07 for s in turned) and len(mild) == 4
+    assert all(vt[s]["range"][0] > 0.04 for s in ("mildlyinfuriating",)) and vt["memes"]["range"][1] < -0.07
+    vturn = lambda s, k, w="political": votes["turn"][s][k][w][0]
+    vm, VL = list(votes["months"]["pics"]), ["pics", "PublicFreakout", "therewasanattempt"]
+    vline = lambda s, w: [x[w][0] if x[w][1] >= 15 else None for x in votes["months"][s].values()]
+    ch_votes = line_chart("votes", vm, [{"name": f"r/{s}", "color": c, "values": vline(s, "political")} for s, c in zip(VL, ("--s1", "--s2", "--s3"))]
+                          + [{"name": "other posts", "color": "--chartmut", "dash": True, "values": [statistics.mean(x) if None not in x else None for x in zip(*(vline(s, "others") for s in VL))]}],
+                          1.0, .2, events=[("2025-01-20", 1)], digits=0, right=195)
+    assert vturn("pics", "after") - vturn("pics", "before") > .18 and vturn("stocks", "after") - vturn("stocks", "before") > .35
+    t_votes = table(["sub", "posts, before / after", "political, before", "others, before", "political, after", "others, after", "the gap’s change (95% range)"],
+                    [[f"r/{s}", f"{x['n'][0]:,} / {x['n'][1]:,}", pc(x["political"][0]), pc(x["others"][0]), pc(x["political"][1]), pc(x["others"][1]),
+                      f"{100 * x['change']:+.0f} ({100 * x['range'][0]:+.0f} to {100 * x['range'][1]:+.0f})"] for s, x in sorted(vt.items(), key=lambda kv: -kv[1]["change"])])
+    # r/MurderedByWords with and without its rule, beside r/clevercomebacks, which had none
+    tw = {s: {k: Counter(c) for k, c in v.items()} for s, v in d["twins"]["counts"].items()}
+    tw_fp = lambda s, k: tw[s][k]["fp_pol"] / tw[s][k]["fp"]
+    tw_w = lambda s, k: tw[s][k]["w"] / (tw[s][k]["w"] + tw[s][k]["o"])
+    mbw, ccb = (tw[s]["with"] for s in ("MurderedByWords", "clevercomebacks"))
+    assert mbw["mod_w"] / mbw["w"] < mbw["mod_o"] / mbw["o"] / 2 and tw_fp("clevercomebacks", "without") > 1.8 * tw_fp("clevercomebacks", "with")
+    # r/therewasanattempt: pictures and videos before the ban on screenshots was dropped, and in the last winter
+    fm = {k: Counter(c) for k, c in d["formats"]["counts"].items()}
+    pic = lambda k: fm[k]["picture"] / (fm[k]["picture"] + fm[k]["video"] + fm[k]["other"])
+    vid = lambda k: fm[k]["video_pol"] / fm[k]["video"]
+    pic_part = fm["after"]["picture_pol"] / sum(fm["after"][t + "_pol"] for t in ("picture", "video", "other"))
+    assert 0.63 < pic_part < 0.70
 
     content = f"""<title>Which subs turned political</title>
 <style>{CSS}{CSS_X}</style>
@@ -269,11 +375,11 @@ def main():
 
 <h3>1. The moderators opened or closed it</h3>
 <p>This is the clearest kind, because it has a date. <a href="videos.html">r/videos</a> held a no-politics rule for over a decade; its moderators paused it in September 2025 and the front page went from {pc(R["videos"]["months"]["2025-08"])} in August to {pc(R["videos"]["months"]["2025-10"])} in October. On <a href="me_irl.html">r/me_irl</a> the rise followed the moderators’ announcements. <a href="technology.html">r/technology</a> went the other way: once titles naming Trump were held automatically, its share fell by almost half. <a href="memes.html">r/memes</a> kept its rule and stayed low, {pc(mem["w26"]["share"])} by its images last winter.</p>
-<p><b>r/facepalm is a new case.</b> For all of 2024 its moderators removed about half of the posts with a political word in the title, and about one in seven of the rest. In the five weeks to 5 February 2025 it was {pc(gr("before", "w"))} against {pc(gr("before", "o"))}. From 6 February to the end of March it was {pc(gr("after", "w"))} against {pc(gr("after", "o"))}. On 7 February the moderators asked users whether to ban political posts altogether; the question scored 0. No later post by the moderators in our data says what they decided. The front page had already reached {pc(R["facepalm"]["months"]["2025-01"])} in January, and then ran at {rng(min(R["facepalm"]["months"][m] for m in open_), max(R["facepalm"]["months"][m] for m in open_))} from March to August.</p>
+<p><b>On r/facepalm the rule stayed up, but it stopped being applied.</b> Since at least July 2023 its written rules had barred “posts about politicians being politicians” and “posts attacking a political party or side”. For all of 2024 its moderators removed about half of the posts with a political word in the title, and about one in seven of the rest. In the five weeks to 5 February 2025 it was {pc(gr("before", "w"))} against {pc(gr("before", "o"))}. From 6 February to the end of March it was {pc(gr("after", "w"))} against {pc(gr("after", "o"))}, and through August it stayed that way, {pc(late_w)} against {pc(late_o)}. Yet both lines were still in the rules on 21 August. On 7 February the moderators <a href="https://www.reddit.com/r/facepalm/comments/{FACE_POST}/">asked users</a> whether to ban political posts altogether, and said it themselves: “We already kind of have a rule against this, rule 7, but we obviously have not been really enforcing it.” The question scored 0. No later post by the moderators in our data says what they decided. By 15 October a new set of rules had replaced the old one, with nothing on politics. The front page had already reached {pc(R["facepalm"]["months"]["2025-01"])} in January, and then ran at {rng(min(R["facepalm"]["months"][m] for m in open_), max(R["facepalm"]["months"][m] for m in open_))} from March to August.</p>
 </div>
 <div class="wide">
 <figure>{ch_fac}
-<figcaption>r/facepalm: share of each month’s posts removed by moderators, for titles with a political word and for all others. 1: the moderators ask about banning politics. 2: they announce a new rule against bots. By then the sub was shrinking, from {fac["2025-08"]["sent"]:,} posts in August 2025 to {fac["2025-12"]["sent"]:,} in December, so its last months rest on few posts.</figcaption></figure>
+<figcaption>r/facepalm: share of each month’s posts removed by moderators, for titles with a political word and for all others. 1: the moderators ask about banning politics. 2: they announce a new rule against bots; by 25 November the rules ban all screenshots. By then the sub was shrinking, from {fac["2025-08"]["sent"]:,} posts in August 2025 to {fac["2025-12"]["sent"]:,} in December, so its last months rest on few posts.</figcaption></figure>
 <details><summary>Table: r/facepalm by month</summary>{t_fac}</details>
 </div>
 <div class="wrap">
@@ -282,11 +388,16 @@ def main():
 <p>The last copy we read, from 24 December 2026, still has the third wording. The front page changed right after the rule. From September to February it had {min(wk["before"])} to {max(wk["before"])} political posts a week out of 70; from the week of 2 March to the end of September it had {min(wk["after"])} to {max(wk["after"])}, about {statistics.mean(wk["after"]):.0f} on average. On 26 February a user’s post had already noted that the no-politics rule was taken out, and asked whether the moderators had changed. We found no announcement by the moderators, so we don’t know their reasons.</p>
 <p>More politics was sent in, and it did better. Between the two half-years, titles with a political word went from {pc(r_sent("before"), 1)} to {pc(r_sent("after"), 1)} of all posts. Before, {pc(r_k("before", "w"))} of them passed 1,000 points, against {pc(r_k("before", "o"))} of other posts; after, it was {pc(r_k("after", "w"))} for both. It wasn’t only new people: among the {ru["accounts"]} accounts that made the front page in both half-years, the political part of their posts there went from {pc(r_same("before"))} to {pc(r_same("after"))}. And it wasn’t only the news: of {len(peers)} other subs that were under 10% before, the largest rise over the same months was {100 * max(peers):.0f} points.</p>
 <p>On 19 June the moderators announced that every new post would wait for their approval. The front page stayed at {rng(*(f(R["SipsTea"]["months"][m] for m in ("2026-07", "2026-08", "2026-09")) for f in (min, max)))} political from July to September.</p>
+<p><b>r/MurderedByWords dropped a rule too, but much of its rise would probably have come anyway.</b> “No politics” was in its written rules on 17 July 2024 and gone by 22 August. Even with the rule, {pc(tw_fp("MurderedByWords", "with"))} of its front page was political from January to that July day; from 22 August to the end of the year it was {pc(tw_fp("MurderedByWords", "without"))}. But r/clevercomebacks, the same kind of sub, never had such a rule, and between the same dates it went from {pc(tw_fp("clevercomebacks", "with"))} to {pc(tw_fp("clevercomebacks", "without"))}. Both started to climb in the week after Biden dropped out. And while the rule stood, r/MurderedByWords’ moderators removed {mbw["mod_w"]} of {mbw["w"]} posts with a political word in the title, {pc(mbw["mod_w"] / mbw["w"])}, against {pc(mbw["mod_o"] / mbw["o"])} of the others. Those are the marks made as posts come in, so later removals are missing. Whether the rule kept people from sending politics in, we can’t tell: titles with a political word went from {pc(tw_w("MurderedByWords", "with"), 1)} to {pc(tw_w("MurderedByWords", "without"), 1)} of all posts there, and from {pc(tw_w("clevercomebacks", "with"), 1)} to {pc(tw_w("clevercomebacks", "without"), 1)} on r/clevercomebacks. The day after the election <a href="https://www.reddit.com/r/MurderedByWords/comments/{MBW_POST}/">they wrote</a> that “for the moment political posts will still be allowed”.</p>
+<p><b>r/Music loosened its rule after a first jump.</b> Statements by musicians that had nothing to do with their music weren’t allowed. The moderators loosened that in January and in May 2025, both times right after political posts had jumped, and in June on the older version of the page. Since October the wording is firmer, though not as strict as at first. The largest jumps came later, in October and in January 2026, so the looser rule may have helped. <a href="music.html">Its page has the dates</a>.</p>
+<p><b>The others dropped no rule on politics.</b> For all of the fourteen but r/videos we read the written rules in the Internet Archive’s copies. Besides r/facepalm, r/MurderedByWords and r/Music, two have a limit that bears on politics: r/technology wants it to be about technology, and r/stocks wants every post to be about stocks and what moves them. Neither has changed. The other eight have none.</p>
+{t_written}
+
 <h3>2. New people came</h3>
 <p>On <a href="pics_monitor.html">r/pics</a> the change of 2024 came with posters who are active in political subs, and the regulars followed them. Posters like that reached r/videos in 2024 too, but its front page didn’t follow until the rule was paused.</p>
 
 <h3>3. The odds changed</h3>
-<p><b>On r/AskReddit, political questions were ordinary until the inauguration.</b> Through December 2024, {pc(pool(before, "fp_w", "sent_w"), 2)} of questions with a political word reached the front page, no better than the {pc((sum(ask[k]["fp"] - ask[k]["fp_w"] for k in before)) / sum(ask[k]["sent"] - ask[k]["sent_w"] for k in before), 2)} of all others. The change starts in the week of 20 January 2025, and from then on it was {pc(pool([k for k in after if k > "2025-01"], "fp_w", "sent_w"), 2)} against {pc((sum(ask[k]["fp"] - ask[k]["fp_w"] for k in after if k > "2025-01")) / sum(ask[k]["sent"] - ask[k]["sent_w"] for k in after if k > "2025-01"), 2)}. Voters may have started to lift them, the moderators may have stopped removing them, or Reddit may have begun to show them more. This sub’s data has no marks for removed posts, so we can’t tell which.</p>
+<p><b>On r/AskReddit, political questions were ordinary until the inauguration.</b> Through December 2024, {pc(pool(before, "fp_w", "sent_w"), 2)} of questions with a political word reached the front page, no better than the {pc((sum(ask[k]["fp"] - ask[k]["fp_w"] for k in before)) / sum(ask[k]["sent"] - ask[k]["sent_w"] for k in before), 2)} of all others. The change starts in the week of 20 January 2025, and from then on it was {pc(pool([k for k in after if k > "2025-01"], "fp_w", "sent_w"), 2)} against {pc((sum(ask[k]["fp"] - ask[k]["fp_w"] for k in after if k > "2025-01")) / sum(ask[k]["sent"] - ask[k]["sent_w"] for k in after if k > "2025-01"), 2)}. It wasn’t a new rule: the written rules are the same, word for word, from January 2024 to March 2026. Nor did the moderators start letting them through. A question removed as it’s posted can’t gather comments, and the share of political ones that drew ten or more was {pc(seen("before"))} before and {pc(seen("last"))} lately. They take down many of those that rise, too: since the inauguration at least {pc(gone["AskReddit"]["pol"])} of the political questions on the front page, against {pc(gone["AskReddit"]["oth"])} of the others. What changed is how many got past their first few votes. We can’t tell whether that was other people voting or the same people being shown other things. <a href="askreddit.html">r/AskReddit in depth</a> has the week by week, and what the questions ask.</p>
 </div>
 <div class="wide">
 <figure>{ch_ask}
@@ -294,22 +405,41 @@ def main():
 <details><summary>Table: r/AskReddit by month</summary>{t_ask}</details>
 </div>
 <div class="wrap">
-<p>The odds of political titles also rose on r/PublicFreakout, r/therewasanattempt and r/ThatsInsane, and on <a href="music.html">r/Music</a>, where articles also pushed out the talk. On r/PublicFreakout and r/therewasanattempt it wasn’t the removals: in all three winters moderators took down political titles no more often than others.</p>
+<p>The odds of political titles also rose on r/PublicFreakout, r/therewasanattempt and r/ThatsInsane, and on <a href="music.html">r/Music</a>, where articles also pushed out the talk. On r/PublicFreakout and r/therewasanattempt it wasn’t the removals. In all three winters moderators took down political titles no more often than others as they came in. Of the posts that had risen since the inauguration, at least {pc(gone["PublicFreakout"]["pol"])} of the political ones and {pc(gone["PublicFreakout"]["oth"])} of the others were taken down on r/PublicFreakout, and {pc(gone["therewasanattempt"]["pol"], 1)} and {pc(gone["therewasanattempt"]["oth"], 1)} on r/therewasanattempt.</p>
+<p><b>On four subs we can see the voters change.</b> Reddit shows what part of a post’s votes were upvotes. Before the 2024 campaign, the typical post with a political word in its title had {pc(vp("pics", 0))} upvotes on r/pics, against {pc(vo("pics", 0))} for other posts. In the last fifteen months both had {pc(vp("pics", 1))}. The same happened on r/PublicFreakout, {pc(vp("PublicFreakout", 0))} against {pc(vo("PublicFreakout", 0))} then and {pc(vp("PublicFreakout", 1))} against {pc(vo("PublicFreakout", 1))} now, on r/therewasanattempt, {pc(vp("therewasanattempt", 0))} against {pc(vo("therewasanattempt", 0))} then and {pc(vp("therewasanattempt", 1))} against {pc(vo("therewasanattempt", 1))} now, and on r/videos, {pc(vp("videos", 0))} against {pc(vo("videos", 0))} then and {pc(vp("videos", 1))} against {pc(vo("videos", 1))} now. The people who voted politics down there stopped, or left, or were outnumbered by newcomers; or the posts themselves changed. The numbers can’t say which.</p>
+</div>
+<div class="wide">
+<figure>{ch_votes}
+<figcaption>The typical share of upvotes on posts with a political word in the title, by month, and on all other posts (the average of the three subs). Months with fewer than 15 such posts are left out, and so is March 2024, which the archive copied before the votes were in. 1: Trump’s inauguration.</figcaption></figure>
+</div>
+<div class="wrap">
+<p><b>The turn came around the inauguration.</b> Between October 2024 and 19 January 2025 the typical political post on r/pics had {pc(vturn("pics", "before"))} upvotes; from 20 January to the end of March it had {pc(vturn("pics", "after"))}. On r/PublicFreakout it went from {pc(vturn("PublicFreakout", "before"))} to {pc(vturn("PublicFreakout", "after"))}. On r/stocks it was a recovery: {pc(vt["stocks"]["political"][0])} until June 2024, {pc(vturn("stocks", "before"))} in those last months before the inauguration, {pc(vturn("stocks", "after"))} after it. Those are the weeks in which r/AskReddit’s political questions broke through too.</p>
+<p>That isn’t needed for a sub to turn, and it isn’t enough either. On {lst([f"r/{s}" for s in mild])} politics was never voted down by much. r/mildlyinfuriating warmed to it as well, {pc(vp("mildlyinfuriating", 0))} upvotes then and {pc(vp("mildlyinfuriating", 1))} now, and its front page is still only {pc(R["mildlyinfuriating"]["w26"]["share"])} political. And on r/memes the votes went the other way, from {pc(vp("memes", 0))} upvotes to {pc(vp("memes", 1))}. Posts about the war in Gaza are left out here, since they divided voters in their own way.</p>
+<details><summary>Table: how voters treat political posts, {len(vt)} subs</summary>{t_votes}<p class="mut">The typical (median) share of upvotes, among posts with at least 10 comments. Before: January 2023–June 2024. After: July 2025–September 2026. Only subs with at least 40 such political posts in both.</p></details>
+<p><b>On r/therewasanattempt the format changed first.</b> Its moderators wrote in November 2023 that they had always allowed politics. In June 2023 they had announced the end of a ban on screenshots, and it left the written rules that autumn. Pictures went from {pc(pic("before"))} of its front page in January–May 2023 to {pc(pic("after"))} last winter, and about two-thirds of its political posts are now pictures. That is only part of the reason, since its videos turned political too: {pc(vid("before"))} then, {pc(vid("after"))} last winter.</p>
 
 <h3>4. More of it was sent in</h3>
 <p><b>On r/clevercomebacks, r/MurderedByWords and r/nottheonion we see no change in the odds.</b> Against other posts, a political title did about as well in the last winter as in the first. But they were {sent(R["nottheonion"], "w26") / sent(R["nottheonion"], "w24"):.0f} to {sent(R["clevercomebacks"], "w26") / sent(R["clevercomebacks"], "w24"):.0f} times as large a share of what was sent in. On r/AdviceAnimals the odds fell and the share still rose fivefold.</p>
 <p>All {word(len(rose))} were sent more politics: titles with a political word became {min(grow):.1f} to {max(grow):.0f} times as large a share of their posts. In the other subs with enough such titles to compare, that share grew in {sum(x > 1 for x in base)} of {len(base)}, typically {statistics.median(base):.1f} times.</p>
 <details><summary>Table: what was sent in, and its odds</summary>{t_odds}</details>
 
+<h2>What moderators take down</h2>
+<p><b>On many subs, more politics than anything else.</b> {BOT[0].upper() + BOT[1:]} tells us what went after it had risen. We took the {len(od)} subs that aren’t about politics or a country and have enough political posts, from late November 2024 to February 2026, and compared posts of 2,000 points or more with others of the same month and about the same score. On {word(len(down))} of them political posts were clearly taken down more often than others. On none was it clearly less.</p>
+<p>The most lopsided is r/AskReddit, {pc(of("AskReddit")[0])} of the political ones against {pc(of("AskReddit")[1])}. Of the {word(len(rose))} that rose, {lst([f"r/{s}" for s in down if R[s]["rose"] and s not in ("AskReddit", "videos")])} show it too. So on those subs politics rose although it was taken down more often than the rest. On r/videos that was clear only while its rule stood: until the pause at least {pc(ruled["ruled"]["pol"])} of the political posts on its front page were taken down, and since then {pc(ruled["paused"]["pol"], 1)}. On r/europe and r/worldnews, where politics is the subject, political posts were taken down less often than others.</p>
+<p>The list doesn’t say why a post went. It may have been a repost or a misleading title, and some were deleted by their own posters.</p>
+<details><summary>Table: posts of 2,000 points or more taken down, {len(od)} subs</summary>{t_gone}<p class="mut">Odds of a political post against any other, inside each month and score class, with the 95% range. That can differ from the plain shares: on r/videos most political posts came after the rule was paused, when hardly anything was removed. The bot misses some removals, so the shares are minimums.</p></details>
+
 <h2>Did it last?</h2>
-<p>Mostly. For {word(len(spr))} of the {word(len(rose))} we also have March–August 2026, to compare with March–August 2023. {word(len(held_up)).capitalize()} are still up by ten points or more. {lst(["r/" + r["sub"] for r in faded])} are up by less, {lst([f"{100 * r['spring_change']:.0f}" for r in faded])} points. r/stocks comes and goes with the news: {pc(R["stocks"]["months"]["2025-04"])} in April 2025, over tariffs, {pc(R["stocks"]["months"]["2025-11"])} by November, {pc(R["stocks"]["months"]["2026-03"])} in March 2026, {pc(R["stocks"]["months"]["2026-07"])} in July. r/Music and r/AskReddit end in February 2026, near their peak.</p>
+<p>Mostly. For {word(len(spr))} of the {word(len(rose))} we also have March–August 2026, to compare with March–August 2023. {word(len(held_up)).capitalize()} are still up by ten points or more. {lst(["r/" + r["sub"] for r in faded])} are up by less, {lst([f"{100 * r['spring_change']:.0f}" for r in faded])} points. r/stocks comes and goes with the news: {pc(R["stocks"]["months"]["2025-04"])} in April 2025, over tariffs, {pc(R["stocks"]["months"]["2025-11"])} by November, {pc(R["stocks"]["months"]["2026-03"])} in March 2026, {pc(R["stocks"]["months"]["2026-07"])} in July. For r/Music and r/AskReddit our archive ends in February 2026, near their peak, but the Internet Archive kept copies of the subs’ own pages. From March to August, politics was {pc(on_page("AskReddit", 2024))} of r/AskReddit’s page in 2024, {pc(on_page("AskReddit", 2025))} in 2025 and {pc(on_page("AskReddit", 2026))} in 2026. On r/Music’s it was {pc(on_page("Music", 2024))}, {pc(on_page("Music", 2025))} and {pc(on_page("Music", 2026))}. A sub’s page holds more posts than our daily ten, so these are lower than its shares elsewhere here.</p>
+<p>The same copies answer another question: did any sub turn that we last saw as quiet? None that we could see. Of the {len([r for r in d["rows"] if r["source"] != "full"])} subs whose data stops in February 2026 we could compare {len(pw)} more, {min(x[k]["pages"] for x in pages["subs"].values() for k in ("winter", "summer"))} to 18 copies of each from last winter with as many from June to August. None of the {len(calm)} that were under ten percent then has got there since. The largest rise was r/{up}, from {pc(pw[up]["winter"])} to {pc(pw[up]["summer"])}, with the World Cup in the United States. A page holds 25 posts, and can run lower than the daily top ten, so these are compared only with each other. On {word(len(eased))} subs politics clearly eased: {lst([f'r/{s} from {pc(pw[s]["winter"])} to {pc(pw[s]["summer"])}' for s in eased])}.</p>
 
 <h2>Subs about politics or a country</h2>
 <p>{word(len(topical)).capitalize()} more are political by subject, so a high share is no finding. {word(len(t_up)).capitalize()} of them still rose by ten points or more between the same winters: {lst([f'r/{r["sub"]} from {pc(r["w24"]["share"])} to {pc(r["w26"]["share"])}' for r in t_up])}. {lst([f'r/{r["sub"]}' for r in t_down]) if len(t_down) > 1 else 'r/' + t_down[0]['sub']} fell, from {pc(t_down[0]["w24"]["share"])} in the first winter of the Gaza war to {pc(t_down[0]["w26"]["share"])}. All {word(len(topical))} are in the table of all subs above.</p>
 
 <h2>How this was measured</h2>
 <p>Every front-page title was labeled political or not by a model, the same way for every sub: gemma-4-31b, or a mix of it and TypeSafe Jev for part of the subs. December to February is used because it is the one season every sub has in both years. The Reddit archive we use has been down since 21 December 2026, so for {len([r for r in d["rows"] if r["source"] != "full"])} subs we only have December 2023 to February 2026, and {len(prov)} of those were checked with a smaller model, enough to see that they are quiet.</p>
-<p>A “political word” is a fixed list of politicians, parties and institutions, with no model involved. It finds only titles that name them, so it says less on subs of screenshots. “Odds” is how often those titles reach the front page, divided by how often the others do; a removed post can’t reach it, so removals lower the odds.</p>
+<p>A “political word” is one on a fixed list, with no model involved: US politicians, parties and institutions, ICE and deportation, Gaza and Israel. It finds only titles that name them, so it says less on subs of screenshots. “Odds” is how often those titles reach the front page, divided by how often the others do; a post removed as it comes in can’t reach it, so removals lower the odds.</p>
+<p>The front page here is what was voted up, so it includes posts taken down later. The archive’s own marks, which “removed by moderators” means on this page, cover removals at or soon after posting. From 2024 on they miss nearly all that come hours later, once a post has risen. For those we used {BOT}. It misses some too, so its figures are minimums. Leave out every post it saw go, and the same subs still rose by ten points or more. The largest difference is on r/AskReddit, {100 * kept_up["AskReddit"]:.0f} points instead of {100 * R["AskReddit"]["change"]:.0f}.</p>
 <p>Limits:</p>
 <ul>
 <li>Ten points is a line we chose. At five points it would be {stats["5pt"]} subs, at fifteen {stats["15pt"]}. r/stocks, r/technology and r/ThatsInsane are just above it and {lst(["r/" + r["sub"] for r in near])} just below, both at {100 * near[0]['change']:.1f}; the data can’t say for sure which side of the line those five are on.</li>
@@ -317,12 +447,12 @@ def main():
 <li>Titles miss politics in images and songs. r/memes reads {pc(R["memes"]["w26"]["share"])} by its titles and {pc(mem["w26"]["share"])} by its images, so other image subs may be undercounted too.</li>
 <li>r/videos’ own page was labeled by a smaller model over its whole history and reads a few points lower than here.</li>
 <li>Each winter has its own news. The last one had the killings by federal agents in Minneapolis and the release of the Epstein files.</li>
-<li>For the causes, r/pics, r/videos, r/technology, r/Music, r/memes and r/me_irl have a page of their own, and r/SipsTea’s is told in full above. For the rest we checked what was sent in, its odds, removals and moderators’ posts, and nothing deeper.</li>
+<li>For the causes, r/pics, r/videos, r/technology, r/Music, r/AskReddit, r/PublicFreakout, r/memes and r/me_irl have a page of their own, and r/SipsTea’s is told in full above. For the rest we checked what was sent in, its odds, removals and moderators’ posts, for eight of them also the written rules, and nothing deeper. Written rules don’t show what moderators actually remove, as r/facepalm shows.</li>
 </ul>
 
 <h2>In one line</h2>
 <p class="verdict">Most big subs didn’t turn political. {word(len(rose)).capitalize()} did, and not for one reason.</p>
-<p class="mut">Data: Arctic Shift, partly through the open-index/arctic copy; r/SipsTea’s rules from the Internet Archive. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}.</p>
+<p class="mut">Data: Arctic Shift, partly through the open-index/arctic copy; the subs’ rules from the Internet Archive. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}.</p>
 </div>
 <script>{JS}</script>"""
     OUT.write_text(content)

@@ -5,15 +5,18 @@ honest_sub/deep_page.py. r/pics' months come from data/out/deep/videos.json.
 
 Usage: python3 scripts/music_page.py
 """
-import json, pathlib, sys
+import datetime, json, pathlib, sys
 from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, esc, line_chart, pc, rng, table
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/deep/Music.json")
 READ = pathlib.Path("data/out/deep/Music_read.json")
+RULES = pathlib.Path("data/out/sidebar_rules.json")
+PAGES = pathlib.Path("data/out/late_pages.json")
 PICS = pathlib.Path("data/out/deep/videos.json")
 OUT = pathlib.Path("data/out/music.html")
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -103,10 +106,8 @@ def main():
                       "top1": {n: round(add(k, "top1_pol") / add(k, "top1"), 3) for n, k in P}, "days10": add(mk, "days10"), **vals}, indent=1))
 
     j26, d23 = share(["2026-01"]), share(["2023-12"])
-    best = max(mk, key=lambda k: share([k]))
     ten = sorted({p["day"] for p in d["political"]}, key=lambda x: -sum(p["day"] == x for p in d["political"]))
     full_days = sorted(x for x in ten if sum(p["day"] == x for p in d["political"]) == 10)
-    mth = lambda k: f"{MONTHS[int(k[5:]) - 1]} {k[:4]}"
     lohi = lambda k: rng(min(share([m]) for m in k), max(share([m]) for m in k))
     pmean = lambda k: sum(pics[m] for m in k) / len(k)
     f0, f1 = full[0], full[-1]
@@ -119,7 +120,6 @@ def main():
     missed = sum(p["kind"] == "song" and p["l"] == "O" for p in after + s11)
     one = [x for x in d["songs"]["one"] if x["fp"]]
     big = sorted(one, key=lambda x: -x["score"])[:3]
-    psong = sum(M[m]["fp_pol_kind"]["song"] for m in mk)
     n26 = sum(d["pairs26"].values())
     p26 = lambda f: sum(v for k, v in d["pairs26"].items() if f(k)) / n26
     busy0, busy1 = po[f0]["busy"], po[f1]["busy"]
@@ -131,11 +131,35 @@ def main():
     single = [e for h in (f1,) for e in po[h]["busy"]["each"] if e["top_site"][1] >= 0.9 * e["fp"]]
     t_song = table(["posted (UTC)", "points", "title", "labeled political"],
                    [[f'{x[8:].lstrip("0")} September, {p["at"]}', f'{p["score"]:,}', esc(p["title"]), "yes" if p["l"] != "O" else "no"] for x in SD for p in SD[x]], num=(1,))
+    gone = late_rates("Music")
+    # rule 12 of the sidebar, version by version: the day before and the day of each change of wording
+    iso = lambda x: f"{x[:4]}-{x[4:6]}-{x[6:]}"
+    says = [(v["first"], v["last"], " ".join(v["lines"])) for v in json.loads(RULES.read_text())["Music"]]
+    def came(words):
+        i = next(i for i, (*_, t) in enumerate(says) if words in t)
+        assert not any(words in t for *_, t in says[:i])
+        return iso(says[i - 1][1]), iso(says[i][0])
+    cop, com, gen, con = map(came, ("suppression/co-option", "relevant to the music community", "genuine interest to the community", "music connection required"))
+    assert (cop, com, gen, con) == (("2025-01-29", "2025-01-30"), ("2025-05-17", "2025-05-18"), ("2025-06-06", "2025-06-09"), ("2025-10-16", "2025-10-17")), (cop, com, gen, con)
+    assert all("not relevant to their musical work are not allowed" in t for _, b, t in says if b <= cop[0].replace("-", ""))
+    in_days = lambda a, n: sum(p["day"] in {(datetime.date.fromisoformat(a) + datetime.timedelta(i)).isoformat() for i in range(n)} for p in d["political"])
+    run = {k: in_days(k, n) for k, n in (("2025-01-10", 10), ("2025-01-20", 10), ("2025-05-04", 10), ("2025-05-14", 4), ("2025-05-20", 10), ("2025-05-30", 10), ("2025-09-08", 14), ("2025-10-03", 14))}
+    assert run["2025-01-20"] > 2 * run["2025-01-10"] and run["2025-05-14"] > 5 * run["2025-05-04"] and run["2025-10-03"] > 1.5 * run["2025-09-08"] and run["2025-05-30"] < run["2025-05-20"]
+    # the sub's own page, for the months our archive hasn't got
+    pg = json.loads(PAGES.read_text())["monthly"]["Music"]
+    on_page = lambda y: (lambda v: sum(x["pol"] for x in v) / sum(x["posts"] for x in v))([x for m, x in pg.items() if f"{y}-03" <= m <= f"{y}-08"])
+    assert on_page(2024) * 1.5 < on_page(2026) < on_page(2025) + .02
+    pk = list(pg)
+    FP = {m: share([m]) for m in mk}
+    ch_page = line_chart("page", pk, [{"name": "the sub’s page", "color": "--s1", "values": [v["pol"] / v["posts"] if v["posts"] >= 90 else None for v in pg.values()]},
+                                      {"name": "ten highest-scoring", "color": "--s2", "values": [FP.get(m) for m in pk]}], .8, .2, events=[("2025-01-20", 1)], digits=0, right=170)
+    print("political posts just before each change of the rule, and before that:", run)
+
     content = f"""<title>r/Music, in depth</title>
 <style>{CSS}</style>
 <div class="wrap">
 <h1>r/Music, in depth</h1>
-<p class="lede">In December 2023, {pc(d23)} of r/Music’s front page was political. In January 2026 it was {pc(j26)}, about as much as r/pics’ {pc(pics["2026-01"])}. The politics came in through the music: nearly every one of those titles names a musician, a song or a venue. And after killings in the news, people posted songs as their comment.</p>
+<p class="lede">In December 2023, {pc(d23)} of r/Music’s front page was political. In January 2026 it was {pc(j26)}, about as much as r/pics’ {pc(pics["2026-01"])}. The politics came in through the music: nearly every one of those titles names a musician, a song or a venue. And after killings in the news, people posted songs as their comment. By the summer of 2026 it was back to the level of a year before.</p>
 <div class="fig">
 <div><b>{pc(share(A))} → {pc(share(Z))}</b><span>of the front page political, December 2023–July 2024 and October 2025–February 2026</span></div>
 <div><b>{pc(add(A, "sm_pol") / add(A, "sm_n"))} → {pc(add(Z, "sm_pol") / add(Z, "sm_n"))}</b><span>of random submissions political, same periods</span></div>
@@ -186,16 +210,33 @@ def main():
 <p><b>The sub’s posters did not turn political; the ones who reach the front page with politics are another matter.</b> Of everyone who posted in r/Music in a half-year, {rng1([sh(cr[h]["Music"]) for h in full])} also posted in one of nine political subs, about the same as r/mildlyinteresting’s posters ({rng1([sh(cr[h]["mildlyinteresting"]) for h in full])}). Among the accounts behind political front-page posts it was {rng1([sh(cr[h]["fp_pol"]) for h in full], 0)}, and among those behind the rest of the front page {rng1([sh(cr[h]["fp_oth"]) for h in full], 0)}. In the second half of 2025, {po[f1]["accounts"]} accounts were behind {po[f1]["pol"]} political front-page posts.</p>
 <details><summary>Table: posters who also post in political subs</summary>{t_crowd}</details>
 
-<h2>What the moderators said</h2>
-<p>We don’t know. The data behind this page has no marks for removed posts, pinned posts or moderators’ posts, and we could not read the sub’s rules: Reddit refuses automated requests, and the copies we found did not load. So this page can’t say whether r/Music has a rule on politics, or what is taken down.</p>
+<h2>What the moderators did</h2>
+<p><b>There is a rule against off-topic statements, and in 2025 they loosened it.</b> Rule 12 is “No off-topic posts”. Until {day(cop[0])} it said that statements and actions by musicians “not relevant to their musical work are not allowed”, though “highly-engaging posts” <a href="https://web.archive.org/web/20250103034042/https://www.reddit.com/r/Music/">could pass</a>. Read strictly, that covers many of the political titles here. The Internet Archive’s copies of the page show when each wording changed:</p>
+<ul>
+<li>{day(cop[1])}, ten days after the inauguration: articles on “suppression/co-option of music and related subjects” are named as something moderators may let through, <a href="https://web.archive.org/web/20250301175855/https://www.reddit.com/r/Music/">after a review</a>.</li>
+<li>{day(com[1])}, four days after Springsteen’s speech: “not relevant to their musical work” becomes “<a href="https://web.archive.org/web/20250702172908/https://www.reddit.com/r/Music/">not relevant to the music community</a>”.</li>
+<li>By {day(gen[1])}: the text beside the older version of the page drops the line on statements and asks that posts “should be of <a href="https://web.archive.org/web/20250609001415/https://old.reddit.com/r/Music/">genuine interest to the community</a>”. The newer version still had the line on 2 July.</li>
+<li>{day(con[1])}: firmer again. A “<a href="https://web.archive.org/web/20251101065745/https://www.reddit.com/r/Music/">music connection</a>” is required, off-topic posts aren’t permitted, and the moderators judge what is relevant. That was still the rule at the end of August 2026.</li>
+</ul>
+<p><b>The loosening followed the posts.</b> In the ten days from the inauguration to the first change, {run["2025-01-20"]} of 100 front-page posts were political; in the ten days before it, {run["2025-01-10"]}. In May it was {run["2025-05-14"]} of 40 from the speech to the change, and {run["2025-05-04"]} of 100 in the ten days before the speech. June is different: politics had been falling, from {run["2025-05-20"]} of 100 to {run["2025-05-30"]} of 100 in the ten days before that change. And the firmer wording of October came after a jump as well, {run["2025-10-03"]} of 140 in two weeks, up from {run["2025-09-08"]} in the two weeks from 8 September. So none of the jumps came right after a loosening. The largest came later, though, in October and in January 2026, and whether the looser wording helped, this data can’t say.</p>
+<p>Some is still taken down. {BOT[0].upper() + BOT[1:]} shows what went after it had risen. Since the inauguration in January 2025 that was at least {gone["after"]["k_pol"]} of {gone["after"]["n_pol"]:,} political front-page posts ({pc(gone["after"]["pol"])}) and {gone["after"]["k_oth"]} of {gone["after"]["n_oth"]:,} others ({pc(gone["after"]["oth"])}). So politics is taken down more often than the rest, and seldom. The bot doesn’t say by whom.</p>
+
+</div>
+<div class="wide">
+<h2>Since February 2026</h2>
+<figure>{ch_page}
+<figcaption>Political share by month: of the 25 posts on r/Music’s page, from saved copies (every day since December 2025, every third day in March–August 2024 and 2025, one a week in between), and of each day’s ten highest-scoring posts. 1: the inauguration.</figcaption></figure>
+</div>
+<div class="wrap">
+<p><b>The peak has passed.</b> Our archive stops at the height of the rise, but the Internet Archive’s copies of the sub’s page go on to the end of August 2026. In January 2026 politics was {pc(pg["2026-01"]["pol"] / pg["2026-01"]["posts"])} of that page, in March {pc(pg["2026-03"]["pol"] / pg["2026-03"]["posts"])}. From March to August it was {pc(on_page(2024))} in 2024, {pc(on_page(2025))} in 2025 and {pc(on_page(2026))} in 2026: back to where it was a year before, and still twice 2024.</p>
 
 <h2>How this was measured</h2>
 <p>Every r/Music post from December 2023 to February 2026, {d["posts"]:,} of them, from a public copy of the Arctic Shift archive, whose own service was down. All {add(mk, "fp_n"):,} front-page titles were labeled by gemma-4-31b on a home server. We read a random {60 + 110} of its labels: of 60 titles it called political, 53 plainly are, 6 are protest songs and 1 is borderline; of 110 it called not political since December 2024, 2 are political and 2 are postings of a protest song it counts elsewhere. The random submissions were labeled by the smaller gemma-4-26b-a4b. On the front page the two agree on political or not for {pc(p26(lambda k: k[0] == k[1]), 1)} of titles, and call {pc(p26(lambda k: k[1] == "1"), 1)} and {pc(p26(lambda k: k[0] == "1"), 1)} of them political.</p>
-<p>Limits: the data starts in December 2023, so “before” is eight months, not the sub’s history. It ends in February 2026, at the height of the rise, and can’t say whether it lasted. Scores on 1–5 January 2024 were recorded too early to rank those days well. Songs posted as comments are mostly missed, as above. The sides our labeler gives are not reported, because its check found them unreliable where a side is rare. We count accounts and don’t name them.</p>
+<p>Limits: the data starts in December 2023, so “before” is eight months, not the sub’s history. It ends in February 2026; after that there are only the saved copies of the page, labeled by the smaller model, and their shares run lower than those of the ten highest-scoring posts. Scores on 1–5 January 2024 were recorded too early to rank those days well. Songs posted as comments are mostly missed, as above. The sides our labeler gives are not reported, because its check found them unreliable where a side is rare. We count accounts and don’t name them.</p>
 
 <h2>Honest name</h2>
 <p class="verdict">r/Music: music news, and what musicians think of Trump.</p>
-<p class="mut">Data: Arctic Shift, through the open-index/arctic copy. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(d["generated"][:10])}.</p>
+<p class="mut">Data: Arctic Shift, through the open-index/arctic copy, and the Internet Archive. Method and checks: <a href="methodology.html">methodology</a>. Built {esc(max(d["generated"], json.loads(PAGES.read_text())["generated"])[:10])}.</p>
 </div>
 <script>{JS}</script>"""
     OUT.write_text(content)

@@ -11,9 +11,10 @@ Pages: index.html (scripts/build_site.py), overview.html
 (scripts/pics_monitor.py), me_irl.html (scripts/me_irl_page.py), memes.html
 (scripts/memes_page.py), videos.html (scripts/videos_page.py), technology.html
 (scripts/technology_page.py), music.html (scripts/music_page.py),
-honest_audit.html (scripts/build_report.py), methodology.html
-(scripts/build_methodology.py).
-`python3 scripts/build_site.py` rebuilds all ten.
+askreddit.html (scripts/askreddit_page.py), publicfreakout.html
+(scripts/freakout_page.py), honest_audit.html (scripts/build_report.py),
+methodology.html (scripts/build_methodology.py).
+`python3 scripts/build_site.py` rebuilds all twelve.
 """
 from __future__ import annotations
 
@@ -33,6 +34,8 @@ PAGES = [  # (file, nav label)
     ("videos.html", "r/videos"),
     ("technology.html", "r/technology"),
     ("music.html", "r/Music"),
+    ("askreddit.html", "r/AskReddit"),
+    ("publicfreakout.html", "r/PublicFreakout"),
     ("honest_audit.html", "Audit"),
     ("methodology.html", "Methodology"),
 ]
@@ -62,9 +65,9 @@ h4{font-size:16px;font-weight:650;margin:22px 0 4px}
 p,li{text-wrap:pretty}
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
 .mut{color:var(--mut)}
-code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:13.5px;line-height:1.45}
-pre code{background:none;padding:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
 .tbl{overflow-x:auto;margin:14px 0}
 table{border-collapse:collapse;font-size:14.5px;line-height:1.4;min-width:100%}
 th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}

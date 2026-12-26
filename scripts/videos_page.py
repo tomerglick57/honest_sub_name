@@ -10,6 +10,7 @@ from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, esc, line_chart, pc, rng, table
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/deep/videos.json")
@@ -193,6 +194,7 @@ def main():
                + f'. The posters changed first: the front page stayed at {pc(Y["2024"]["fp_share"], 1)} political in 2024, no month from 2010 to August 2025 passed {pc(ruled_max, 1)}, and it moved only when the rule was paused. '
                f'Before 2012, when Reddit was small, both crowds’ shares were high ({rng1(min(min(cr[b]["me"], cr[b]["aww"]) for b in c_early), max(max(cr[b]["me"], cr[b]["aww"]) for b in c_early))}) and are shown for completeness.</p>')
 
+    gone = late_rates("videos")
     content = f"""<title>r/videos, in depth</title>
 <style>{CSS}</style>
 <div class="wrap">
@@ -242,7 +244,7 @@ def main():
 <details><summary>Table: crowd co-activity, 400 posters per half-year</summary>{t_crowd}</details>
 
 <h2>What gets removed</h2>
-<p>Removal flairs show the rule at work from 2013: “Political”, then “R1: political”, “Rule 1: Politics” and from August 2023 “R2: No Politics”, on {rule_years["2013"]:,} posts in 2013, {rule_years["2014"]:,} in 2014 and {rule_years[peak_rule]:,} in {peak_rule}, the year after the rule was widened. The archive records removals themselves from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 almost no front-page post was removed, political or not, while {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions were; as on the site’s other pages, that may be how the archive captures late removals rather than a change in moderation.</p>
+<p>Removal flairs show the rule at work from 2013: “Political”, then “R1: political”, “Rule 1: Politics” and from August 2023 “R2: No Politics”, on {rule_years["2013"]:,} posts in 2013, {rule_years["2014"]:,} in 2014 and {rule_years[peak_rule]:,} in {peak_rule}, the year after the rule was widened. The archive records removals themselves from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 the archive marks almost no front-page post as removed, political or not, while it marks {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions. That is the archive, which stopped recording removals that come late, not the moderators. {BOT[0].upper() + BOT[1:]} saw at least {pc(gone["all"]["pol"])} of political front-page posts go between December 2023 and February 2026, against {pc(gone["all"]["oth"])} of the rest. <b>The pause shows there too:</b> from late November 2024 to 17 September 2025 it saw {gone["ruled"]["k_pol"]} of {gone["ruled"]["n_pol"]} political front-page posts go ({pc(gone["ruled"]["pol"])}), and from then to February 2026 {gone["paused"]["k_pol"]} of {gone["paused"]["n_pol"]:,} ({pc(gone["paused"]["pol"], 1)}).</p>
 <details><summary>Table: removal by year</summary>{t_mod}</details>
 
 <h2>How this was measured</h2>

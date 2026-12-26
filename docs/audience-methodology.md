@@ -293,6 +293,7 @@ error concentrates precisely where the vote test needs precision: in-group
 spaces, where out-group quotation is a dominant genre.
 
 Consequences:
+
 - The r/politics result stands: its B-labelled survivors were audited earlier
   and are genuine right-framed content, and the metric demonstrably detects
   vote asymmetry (it is not broken).
@@ -353,6 +354,7 @@ asymmetry (p=0.39). r/conspiracy's deleted arm was cut by the deadline and
 remains to run (~20 min GPU).
 
 **M3 (attrition, site-active authors only, 90-day window):**
+
 - r/Conservative, removed stratum: left advocates return 42% vs right 68%
   (p=1.1e-08) -- removal drives the two sides away at very different rates.
 - r/conspiracy, KEPT stratum: left 69% vs right 84% (p=0.0019). The first
@@ -544,9 +546,10 @@ titles naming him were labeled political.
 Front-page removal by moderators, political vs other: no difference in
 2020–21; 15.8% vs 9.3% pooled over 2022–23 (OR 1.83, Fisher p=6.8e-10); from
 2024 almost no front-page removals are recorded for either (0.1–1.2%) while
-all-submission removal reached 41–47%. That cross-era drop may be archive
-capture (late removals recorded less for recent posts), so only within-year
-comparisons are reported.
+all-submission removal reached 41–47%. That cross-era drop is archive
+capture, not moderation (settled 2026-12-26, "Late removals" below): on r/pics
+the r/undelete bot saw 10.2% of political front-page posts (189 of 1,852) and
+5.3% of others (116 of 2,198) go from 20 January 2025 to February 2026.
 
 **Newcomers vs regulars (tenure from the census).** Every author's first
 r/pics post is known back to 2008, so each front-page post splits into
@@ -567,6 +570,7 @@ co-activity layer (M7): the change arrived with new, politically active
 people and pulled the existing crowd along; it was not only an influx.
 
 **Correlates of the change (census + labels, 2026-09-13).**
+
 - Vote premium: political front-page posts scored the same as others in
   2010–15 (median 5,095 vs 5,047 in 2015) and ~3× in 2025–26 (29,951 vs
   10,431; 16,598 vs 6,112). They hold the day's #1 slot 50% of days since
@@ -1832,7 +1836,7 @@ recorded too early (top posts at 2–42 points on three of those days).
 **Measures.** The front page is the site's (ten highest-scoring posts of each UTC
 day), with batch 5's gemma-4-31b labels. The kind of post comes from the link alone:
 a thread has none, a song goes to a music or video host, an article to any other
-site. "Political word" is a fixed list of words for politicians, parties and ICE; it
+site. "Political word" is a fixed list of words for politicians, parties, ICE, deportation, Gaza and Israel; it
 needs no model, so every submission is counted the same way. On the front page, 1,056
 titles matched it and the labeler called 1,027 of them political, out of 1,472; of 50
 submitted articles it picked, read by eye, 46 were political. Its first version
@@ -1980,7 +1984,8 @@ share removed by moderators, political/other, in per cent; compare them within a
   2024 (32% in December 2023) and 5–8% from March to August 2025. The date was read off the daily counts.
   On 7 February the moderators asked "We're considering banning political content. What do you
   think?" (score 0, 42% upvoted, 134 comments); the archive keeps only the start of the text, and
-  no later moderators' post in the census reports a decision. The front page was at
+  no later moderators' post in the census reports a decision. The written rule never changed in these months (entry on
+  the written rules below). The front page was at
   39–40% from November 2024 to January 2025, before the change, and 45–51% from March to August. From
   November 2025 (a new rule against bots) the sub is down to a few hundred posts a month.
 * **r/AskReddit: the odds, from the inauguration.** Of questions with a political word,
@@ -2057,3 +2062,274 @@ figures in the first four rows of the table. The word list is the overview's.
 
 **Limits.** The timing and the lack of a rise elsewhere point to the rule; the data cannot show
 who changed it or why. The sub also grew in the same months (4,925 posts in February, 10,195 in April 2026).
+
+### The written rules of five risers (2026-12-25)
+
+Told on the overview page. The rules were read from the Internet Archive's copies of each sub's
+page, compared as words with digits, punctuation and links left out; the counts for
+r/therewasanattempt are `formats` in `scripts/overview_series.py`. The question was whether a
+dated rule change lines up with the rise, as it does on r/SipsTea and r/videos.
+
+| sub | readable copies | rule on political posts | what changed |
+|---|---|---|---|
+| r/facepalm | 17, 2023-07-15 to 2026-03-09 | "No posts about politicians being politicians", "No posts attacking a political party or side" | both lines in all ten copies to 2025-08-21, absent from 2025-10-15 on |
+| r/AskReddit | 8 of the page, 2023-07-15 to 2026-03-11; 8 of the detailed rules in the wiki, 2023-06-30 to 2025-09-12 | none; rule 5 bars loaded questions and promoting an agenda | page: same words in 7 copies from 2024-01-15 on. Wiki: same 3,548 words from 2024-08-22 to 2025-07-15 |
+| r/PublicFreakout | 8, 2023-07-15 to 2026-03-09 | none | same words in 5 copies from 2024-07-15 to 2025-08-02; longer rules by March 2026 |
+| r/therewasanattempt | 13, 2023-06-25 to 2026-03-06 | none | "Social media screenshots are not permitted" to 2023-09-30, gone by 2023-12-15; same words from 2024-07-15 to 2025-07-31 |
+| r/ThatsInsane | 20, 2023-07-14 to 2026-03-09 | none | small edits by 2024-09-28 and by 2025-07-31 (hate speech, violence) |
+
+* **r/facepalm: enforcement, not the rule.** Moderators removed about half of the titles with a political
+  word through 2024, and from March to August 2025 302 of 4,330 (7.0%) against 1,022 of 15,928
+  others (6.4%), with both lines still in the rules. The October 2025 set bars "breaking news, opinions, memes"
+  and does not mention politics; between 13 and 25 November it came to ban every screenshot, and the sub
+  shrank to a few hundred posts a month.
+* **r/AskReddit: no rule changed.** That rules out one version of "the moderators did it", not enforcement:
+  rule 5 could have been applied before January 2025 and not after, and the mirror has no removal marks
+  (tested on 2026-12-26 in "r/AskReddit in depth" below: it was applied after as before).
+  The wiki lets moderators pool a news event into one thread; the mirror has two such political threads in
+  27 months (5 November 2024, 4 March 2025), so an end to pooling does not explain the jump either.
+* **r/therewasanattempt: the format opened first.** On 23 June 2023 the moderators announced the end of the ban on
+  screenshots. Of the front page, pictures were 56 of 1,510 posts in January–May 2023 and 538 of 900 in December
+  2025–February 2026; they hold 283 of the 424 political posts of that winter. Videos turned political as well, 80 of 1,318 against
+  141 of 362, so the format is part of the cause at most. The moderators wrote on 12 November 2023 that political
+  posts had always been allowed; on 5 November 2024 a post marked as a moderator's asked for votes for Harris.
+* **r/PublicFreakout** put names on it later: post tags with "MAGA Freakout" first appear on 20 August 2025, as a set tag on
+  9 October, and a new "Political Freakout" on 7 November 2025, after the rise (65% in February 2025). An older tag of that name,
+  "Political (R) Freakout" included, was on 40 posts in 2023.
+
+**Checks.** Each quoted line was searched for again in the raw copies with a plain search, without the
+extractor: same dates. A separate recount of the pictures and videos found 47 videos filed under "other" (their domain field is
+not v.redd.it); the type is now read from the link, and the two counts agree, as they do for r/facepalm's removals. **Limits.** A copy shows the rules on its day, so a change is dated only to the gap between two copies, and a
+rule changed and changed back in between would be missed. Copies without a rules block (verification screens, error pages) were left out.
+
+### The written rules of the other five risers (2026-12-26)
+
+Same method. With these, ten of the fourteen subs that rose have had their written rules read; r/pics,
+r/videos, r/Music and r/technology have a page of their own.
+
+| sub | readable copies | rule on political posts | what changed |
+|---|---|---|---|
+| r/MurderedByWords | 22, 2023-08-09 to 2026-12-18 | "No politics. Posts about politics or relating to a United States politician are not allowed." | in all four copies to 2024-07-17, absent from all 18 copies from 2024-08-22 on |
+| r/clevercomebacks | 9, 2023-07-14 to 2026-03-10 | none (a rule against circle-jerking, same words throughout) | nothing about politics |
+| r/nottheonion | 8, 2024-01-14 to 2026-03-06 | none | nothing: one wording |
+| r/AdviceAnimals | 13, 2023-07-15 to 2025-12-22 | none | nothing about politics; the same eleven rules |
+| r/stocks | 6, 2023-07-11 to 2026-03-07 | "Stay on topic": stocks and investment, with "geopolitical or corporate events indicating risks"; "outside this is offtopic and can be removed" | politics isn't named, but the rule limits it to what bears on stocks |
+
+* **r/MurderedByWords: a rule dropped after the rise began, beside a sub that never had one.** From 1 January to 17 July 2024, with
+  the rule, 197 of 1,979 front-page posts were political (10%); from 22 August to 31 December, without it, 417 of
+  1,320 (32%). r/clevercomebacks, the same kind of sub with no such rule, went from 310 of 1,990 (16%) to 394 of 1,320 (30%)
+  over the same dates, and both start to climb in the week of 22 July. While the rule stood, moderators removed 6 of
+  83 titles with a political word (7%) and 810 of 3,885 others (21%); those are marks made as posts come in, which miss later removals.
+  Titles with a political word went from 2.1% to 6.8% of all posts there and from 2.7% to 5.8% on r/clevercomebacks, so the rule may
+  have kept some people from posting politics. Much of the rise would probably have come without its end; how much, one pair of subs can't say. The weekly pair is
+  `twins` in `scripts/overview_series.py`.
+
+**Checks.** The quoted rule was looked for in every copy with a plain text search: same dates.
+
+### Voters: the upvote ratio of political posts (2026-12-26)
+
+`scripts/vote_series.py`, output `data/out/votes.json`, told in the overview's part on odds.
+
+**Measure.** Reddit gives each post's share of upvotes among all votes. For the subs with the full census (it has the field; the mirror
+does not) we compare the median of titles with a political word against the median of all others, in January 2023–June 2024
+and July 2025–September 2026. Posts need at least 10 comments, and a sub at least 40 political posts in both periods: 39 of 92 subs qualify.
+Titles naming Israel or Gaza are left out. Ranges are the middle 95% of 1,000 redraws of the posts.
+
+**Correction during the work.** The first run counted ratios of exactly 1. They are posts the archive copied before anybody
+voted: 90% of the posts of March 2024 in the typical sub, 15% in January 2024, close to none in other months. They are now
+left out; none of the subs named here moved by more than 3 points, and no conclusion changed.
+
+**Result.** The gap closed by 14 points on r/pics (range 11 to 18), 14 on r/PublicFreakout (12 to 15), 12 on
+r/therewasanattempt (9 to 16) and 22 on r/videos (17 to 34; only 42 political posts before). On r/pics the monthly
+median of political posts was 0.54–0.78 from July 2024 to January 2025 and 0.88–0.95 from February 2025 on. It is not a rule: on r/facepalm, r/clevercomebacks, r/nottheonion and
+r/technology the gap was under 3 points to begin with, r/mildlyinfuriating's closed by 20 without its front page turning, and
+on r/memes it opened by 14. Leaving out removed posts gives the same picture.
+
+**Checks.** Five subs were recounted from the census files with separate code: identical counts and medians. **Limits.** The ratio is rounded and
+slightly blurred by Reddit. It cannot tell a voter who changed their mind from one who left, or either from a change in what was posted.
+
+### Late removals: what the archive's marks miss (2026-12-26)
+
+`scripts/late_removals.py`, output `data/out/late_removals.json`; pages read it through `honest_sub/late.py`.
+
+**The gap.** `removed_by_category` is what the archive saw when it last looked at a post. From 2024 on that catches removals at or
+soon after posting and hardly any that come later. Of the posts the bot below saw vanish on the subs we hold, 13% carry a mark in December 2023 (302 of
+2,310), 5–6% in January–March 2024, and 2% or less in every month since. So "almost no front-page post was removed from 2024 on",
+which the r/pics, r/memes, r/videos and r/me_irl pages reported with a warning, was the archive. Their text now says so. Marks remain good for what
+happens on arrival: the automatic filter on r/technology, or r/facepalm's removals by title word.
+
+**The source.** A bot (`FrontpageWatch2020`, then `front-page-watch`) watches the first thousand posts of r/all and lists every one that
+vanishes, with rank, score and comments, in r/undelete (rank 1–100) and r/longtail. Both subs were taken from the mirror, December 2023 to February 2026: 150,332 posts.
+
+**Is a listed post really gone?** Two tests. Its score stands still: the score at listing is 0.92–0.94 of the final one in the median month of its first run and
+0.97–0.99 in its second. And it is gone from the page: of the listed questions seen on a saved copy of r/AskReddit's page, 109 were seen
+before the listing and 4 more than ten minutes after it. The list does not say who removed a post. Of the 302 with a mark in December 2023, moderators
+had removed 251, the poster 27, Reddit 14 and AutoModerator 10.
+
+**What it can't do.**
+
+* It misses posts below r/all's first thousand and some above it (the r/AskReddit sample below), so every rate is a minimum.
+* It was silent from 30 June to 21 November 2024; those days are left out of every rate.
+* After the pause it listed about half as many posts: 4–5% of all front-page posts on 125 subs until May 2024, 2–3% from November 2024. A rate before is not
+  comparable with a rate after. Only political against other posts, inside one run, is.
+
+**Are political posts taken down more?** Political posts score higher on many subs, and the bot only sees what gets into r/all's first thousand, so a plain
+comparison would mislead (r/space: 9.4 plain, 3.1 matched). `odds` therefore takes front-page posts of 2,000 points or more from the bot's second run (22 November 2024 to
+February 2026) and compares inside each month and score class (2,000, 4,000, 8,000, 16,000, 32,000), Mantel–Haenszel with a 95% range. Of 125 subs, 41 that aren't
+about politics or a country have 100 such political posts. On 18 the range is above 1, on none below. On r/europe (0.6) and r/worldnews (0.5) it is below. The fourteen that rose:
+
+| sub | political, taken down | others, taken down | odds (95% range) |
+|---|---|---|---|
+| r/AskReddit | 124 of 770 | 56 of 2,924 | 11.7 (8.0–17.1) |
+| r/Music | 41 of 738 | 17 of 873 | 5.1 (2.5–10.7) |
+| r/videos | 17 of 884 | 12 of 423 | 4.5 (1.8–11.2) |
+| r/pics | 201 of 2,035 | 128 of 2,454 | 2.2 (1.7–2.8) |
+| r/PublicFreakout | 76 of 2,490 | 32 of 1,622 | 1.9 (1.2–3.0) |
+| r/ThatsInsane | 13 of 447 | 13 of 903 | 1.9 (0.9–4.3) |
+| r/nottheonion | 340 of 1,947 | 163 of 1,494 | 1.8 (1.4–2.2) |
+| r/stocks | 5 of 223 | 2 of 138 | 1.6 (0.3–8.2) |
+| r/technology | 26 of 1,762 | 23 of 2,319 | 1.3 (0.7–2.4) |
+| r/therewasanattempt | 24 of 1,853 | 27 of 2,352 | 1.1 (0.6–1.9) |
+| r/clevercomebacks | 13 of 1,966 | 15 of 2,523 | 1.1 (0.5–2.2) |
+| r/MurderedByWords | 143 of 1,755 | 231 of 2,835 | 1.0 (0.8–1.2) |
+| r/AdviceAnimals | 71 of 1,710 | 75 of 1,535 | 0.9 (0.6–1.2) |
+| r/facepalm | 106 of 1,839 | 112 of 1,961 | 0.9 (0.7–1.1) |
+
+With 41 comparisons, one or two would pass by chance. On r/AskReddit the first run gives the same direction (14 of 64 political, 151 of 2,056 others).
+On r/videos the pause of the no-politics rule on 18 September 2025 falls inside the second run: 45 of 389 political front-page posts were taken down before it, 8 of 1,206 after.
+
+**Does it change the overview?** The front page counts posts voted up, removed or not. Leaving out every post the bot saw go, the same subs
+rose by ten points or more, and no other. The largest difference is r/AskReddit's: 18.4 points instead of 21.7.
+
+**Checks.** Nine subs were recounted with separate code (own reader, own top ten): three identical, the other six apart by 1 to 8 posts of 4,000, all tied scores at tenth place.
+
+### r/AskReddit in depth (2026-12-26): the votes, not the rules or the moderators
+
+Page: `docs/askreddit.html` (`scripts/askreddit_series.py`, `scripts/askreddit_page.py`). Data: the mirror, December 2023 to February 2026,
+4.1 million questions with final score and comment count, no removal marks, no upvote ratio.
+
+**Measures.** The front page and its labels are the screening's (gemma-4-31b). Everything else compares titles with a political word (the overview's list) with all others, no model:
+how many were sent, drew 10 comments, reached 10 points, ended at zero, made the front page. Periods: before 20 January 2025; to June 2025; July 2025 to
+February 2026. Zeros are counted from April 2024, when the archive began to record them.
+
+| | before | to June 2025 | since July 2025 |
+|---|---|---|---|
+| political word: sent in | 34,046 | 25,448 | 31,442 |
+| made the front page | 49 | 185 | 301 |
+| drew 10 comments | 32% | 31% | 30% |
+| of those, reached 10 points | 2.4% | 7.5% | 13.7% |
+| others: drew 10 comments | 23% | 24% | 25% |
+| of those, reached 10 points | 11% | 10% | 10% |
+
+The front page went from 135 political of 4,160 to 870 of 4,050. No week of 70 before had more than 9; the five from 20 January 2025 had 14, 26, 20, 15 and 32.
+
+**Is it r/AskReddit?** Odds of a political title to make the front page, twenty weeks before the inauguration against twenty-three after, on the 48 subs with
+100 such titles in both and 30 on the front page: r/AskReddit 0.64 to 3.82, the largest change; r/stocks next; the median sub ×1.15; 16 of 48 fell.
+
+**Did the rules change?** Not the ones beside the page: the sidebar of `old.reddit.com/r/AskReddit/` is the same, word for word, in all 783 copies from 2 January 2024 to
+22 March 2026 (`scripts/sidebar_rules.py`). The change of 2 January is in the list of other subs; that of 23 March 2026 adds that content must be in English. The longer rules in the wiki were read in 8 copies (above).
+
+**Was it the moderators?** Four tests, one answer.
+
+* *On arrival.* A question removed as it is posted can't gather comments. The share that drew ten did not rise.
+* *Later, by the bot.* It saw 14 of 64 political front-page questions go in its first run (22%, others 7%) and since February 2025 150 of 842 (18%, others 2%).
+* *Later, on the page.* The Internet Archive saved the sub's page 977 times. Reddit orders it by log10(score) − age / 12.5 hours, so for each copy we can say which
+  questions must have been on it: 4 to 20 hours old, and ahead of the third-last place even at the score a slow climber (the lowest tenth) has by that age.
+  Missing were 31 of 81 political and 654 of 2,231 other cases before; 261 of 584 (45%) and 244 of 1,733 (14%) after. Titles about sex are left out, since the copies hide posts marked NSFW.
+* *One by one.* 40 questions, drawn at random from those whose own page the Internet Archive copied a day or more after they were asked, had their own copy opened (`scripts/askreddit_missing.py`, `data/out/deep/AskReddit_missing.jsonl`):
+
+| questions since the inauguration | looked up | removed by moderators | deleted by the asker | marked NSFW, not removed | nothing found |
+|---|---|---|---|---|---|
+| political, missing from the page, not on the bot's lists | 11 | 10 | 0 | 1 | 0 |
+| political, missing, on the bot's lists | 8 | 7 | 1 | 0 | 0 |
+| political, on the page | 10 | 0 | 0 | 0 | 10 |
+| other, missing, not on the bot's lists | 11 | 0 | 1 | 7 | 3 |
+
+  So a political question missing from the page was nearly always taken down, and one on another subject mostly wasn't: the copies hide questions marked NSFW. The 14% for the others is therefore too high as a
+  measure of removals, and the gap to the political ones is, if anything, larger. The sample is small and holds only questions whose own page was saved.
+
+**The labeler for saved pages** is gemma-4-26b-a4b. On the front page its monthly share is within 3 points of the 31b's in all 27 months; it misses 2.8% of what the 31b calls political and
+calls 1.3% of the rest political.
+
+**After February 2026** only the saved pages remain: 7.6% political in March–August 2026, 10.3% in the same months of 2025, 3.1% of 2024. Of the ten highest-scoring questions a day it
+was 19% in March–August 2025, so the two series are not on one scale.
+
+**What it asks.** 60 political front-page questions from before and 120 from after, drawn at random, were read by eye for subject and side (`data/out/deep/AskReddit_read.json`). The labeler's own sides are not used.
+
+**Checks.** Counts, zeros, weeks, topics, askers, the odds of eight subs, the late removals and the saved pages were each recounted with separate code: identical, or apart by tied scores.
+**Limits.** Nothing here separates voters from what Reddit chose to show them. "Before" is fourteen months.
+
+### r/PublicFreakout in depth (2026-12-26): what the videos show, who posts them, how they were voted
+
+Page: `docs/publicfreakout.html` (`scripts/freakout_series.py`, `scripts/freakout_page.py`). Data: all 118,665 posts of January 2023 to 18 September 2026 in
+the Arctic Shift census, 13,531 of them on a front page, labeled in the screening (9,228 by Jev, 4,303 by gemma-4-31b).
+
+| half-year | posts sent in | with a political word | front page | political | share |
+|---|---|---|---|---|---|
+| 2023 H1 | 26,853 | 1,232 | 1,771 | 348 | 20% |
+| 2023 H2 | 20,292 | 2,824 | 1,840 | 384 | 21% |
+| 2024 H1 | 15,384 | 1,389 | 1,820 | 441 | 24% |
+| 2024 H2 | 13,520 | 1,509 | 1,840 | 628 | 34% |
+| 2025 H1 | 12,238 | 2,499 | 1,810 | 1,122 | 62% |
+| 2025 H2 | 12,749 | 2,776 | 1,840 | 1,081 | 59% |
+| 2026 H1 | 12,529 | 2,161 | 1,810 | 918 | 51% |
+| 2026 H2, to 18 September | 5,100 | 509 | 800 | 377 | 47% |
+
+**What the posts show.** 120 front-page titles of 2023 and 120 of February 2025 to January 2026, drawn at random, were read by eye (`data/out/deep/PublicFreakout_read.json`):
+people's own freakouts 93 and 40, a politician, official or pundit talking 8 and 31, immigration agents 0 and 22, protests and political rows 8 and 17, police 6 and 3, war and unrest abroad
+3 and 4, political but unclear how 2 and 3. Titles only; the videos weren't watched. No title the labeler called political was read as a plain freakout; three it called not political were read as
+police, war or protest.
+
+**Subjects** are words in the political titles, no model, first match on a fixed list (`TOPICS`). **Accounts** are counted per quarter, deleted ones left out: the five busiest had 10% to 23% of the political front-page
+posts in every quarter through 2024 and 39% in the first of 2025. Of the 3,444 since 20 January 2025 the three busiest sent 636.
+Without all front-page posts of the ten accounts with the most political ones in each period, the share still goes from 18.9% (2023) to 53.6% (February 2025 to January 2026), against 20.3% and 63.1% with them. None of the twelve busiest ever posted with a moderator's mark. The page gives counts and no names.
+**Posting elsewhere:** the share of authors who also posted in one of eight political subs (politics, Conservative, democrats, Libertarian, PoliticalHumor, worldpolitics, Political_Revolution, conspiracy) in the same half-year, from the mirror. Only the four
+half-years of 2024 and 2025 are complete there, so only those are used. Someone who posts more often is more likely to be found, which raises the figure for busy accounts.
+
+**Removals** point two ways. On arrival fewer political-word posts are marked removed than others (2025 7% against 14%; 2023 22% against 26%, when the marks also hold some later removals). After a post has risen the bot of the section above saw 76 of 2,490 political posts go and 32 of 1,622
+others, matched odds 1.9 (1.2 to 3.0).
+
+**Checks.** Posts sent, front pages, political counts, accounts and their shares, removal marks, upvote shares and posting elsewhere were recounted with separate code: identical but for tied scores. Nearly all of those are on 1 to 5 January 2024,
+where the archive has a score of 1 for most posts, so the comments decide who makes the front page (January 2024: 278 labeled front-page posts against 310, 54 political against 58).
+**Limits.** The 2025 rise has several causes at once (news, votes, posters) and nothing here weighs them against each other.
+
+### An independent check before publishing (2026-12-26)
+
+A second model run, with the pages, this methodology and the raw data at hand, recounted most figures of r/AskReddit, r/PublicFreakout and of the new parts of the overview, r/Music and r/technology with its own code,
+using the same labels and word list. Figures from saved pages and those for r/pics it only compared with the derived files. The counts it made agreed, apart from the points below. What it caught, all corrected:
+
+* the overview's draft gave 18 subs under 4% political in every year instead of 62 (a variable used twice);
+* r/Music's rule had been reworded four times in 2025, not three, and the last one tightened it;
+* r/stocks' votes had dipped before the inauguration (82% upvotes until June 2024, 46% from October to 19 January, 88% after), so that was a recovery;
+* r/AskReddit's 76% and 63% ending at zero are of questions that drew ten comments, not of all sent; and past 100 points the odds did move, 28% to 41% to 31%;
+* sentences that gave a cause where the data shows only a sequence, on r/MurderedByWords and on removals.
+
+A second pass over the corrected sentences found six more, among them that r/Music's rule was loosened after a first jump and not, as the draft said, after the rise.
+
+It did not check the labels (front page or saved pages), the matched odds, the sorting of the two samples read by eye, or 43 of the 48 subs in r/AskReddit's odds table.
+
+### Rules day by day, and the months since February 2026 (2026-12-26): r/Music, r/technology, r/AskReddit, r/pics and 25 quiet or topical subs
+
+The Internet Archive copied `old.reddit.com/r/<sub>/` about once a day up to 31 August 2026. A copy has the text beside the page, which on these four subs holds the rules, and the page's 25 posts.
+
+**Rules** (`scripts/sidebar_rules.py`, `data/out/sidebar_rules.json`): each version of that text with its first and last copy.
+
+| sub | copies | what they show |
+|---|---|---|
+| r/AskReddit | 977, daily | the same words in all 783 copies from 2 January 2024 to 22 March 2026 |
+| r/Music | 452: daily since December 2025, every third day in March–August 2024 and 2025, weekly in between, daily around three changes | rule 12 on off-topic posts, reworded between 29 and 30 January, 17 and 18 May, 6 and 9 June, and 16 and 17 October 2025. The first three loosen it (June drops the ban on unrelated statements: "of genuine interest to the community"); October is firmer again ("music connection required", "off-topic ≠ permitted") |
+| r/pics | 44, monthly from January 2023 | nothing on politics in any of them, and the same words in all 33 from 1 August 2023 to 1 April 2026; on 1 July 2023 the protest rules ("All posts must feature John Oliver") |
+| r/technology | 43, monthly from January 2023 | politics "must be sufficiently within the context of technology" throughout; the link to the AutoModerator settings and the promise of a removal reason there on 11 May 2025, gone by 2 June |
+
+The new layout keeps its own text of the rules. For r/Music six copies of it, January 2025 to April 2026, were compared: rule 12 says the same as the sidebar, except that between 9 June and 16 October 2025 the sidebar
+asked for "genuine interest to the community" while the new layout still had "not relevant to the music community". This corrects the r/Music page, which had said its rules could not be read.
+
+Political posts on r/Music's front page before each change: 37 of 100 from 20 to 29 January 2025 (8 of 100 in the ten days before), 13 of 40 from 14 to 17 May (1 of 100 before), 63 of 140 from 3 to 16 October (28 of 140 from 8 September). June had no jump:
+20 of 100 from 30 May to 8 June, 32 of 100 in the ten days before that. So the loosenings of January and May and the tightening of October each came after a jump, and none of the four was followed at once by one.
+The largest jumps, October 2025 and January 2026, came after the loosenings, so a slower effect is possible.
+
+**Pages** (`scripts/archived_pages.py`, `scripts/late_pages.py`, `data/out/late_pages.json`): the posts on each copy labeled by gemma-4-26b-a4b. They are compared only with other copies of the same sub, since a page holds older and lower posts than the daily ten.
+
+* r/Music, March to August: 4.9% political in 2024 (61 copies), 10.0% in 2025 (61), 9.9% in 2026 (184). January 2026: 33%.
+* 25 of the 26 other subs whose data stops in February 2026 (r/Parenting has one readable copy): 7 to 18 copies each from December–February and from June–August 2026. None of those under 10% in the last winter reached 10%.
+  The largest rise is r/soccer, 3.6% to 8.4%, most of it about the World Cup in the United States. Clear falls (whole copies redrawn 1,000 times, range below zero, five points or more): r/news 52% to 38%, r/conspiracy 46% to 33%, r/Conservative 85% to 75%, r/CryptoCurrency 20% to 12%.

@@ -8,9 +8,11 @@ import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from honest_sub.deep_page import CSS, JS, esc, line_chart, pc, rng, span_chart, table
+from honest_sub.late import BOT, late_rates
 from honest_sub.site import publish
 
 SRC = pathlib.Path("data/out/deep/technology.json")
+RULES = pathlib.Path("data/out/sidebar_rules.json")
 OUT = pathlib.Path("data/out/technology.html")
 GROUPS = [("People and politics", ["Musk", "Zuckerberg", "Biden", "Trump", "GOP", "Russia", "Ukraine", "Nazi",
                                    "Kirk", "Hegseth", "Israel", "ICE", "Epstein", "Gates"]),
@@ -99,6 +101,11 @@ def main():
     odd = [o for o in d["misspelt"] if o["up"]]
     top_odd = max(odd, key=lambda o: o["score"])
     top_link = d["links_top"][0]
+    rules = json.loads(RULES.read_text())["technology"]
+    n_rules = sum(v["copies"] for v in rules)
+    has = lambda s: [v for v in rules if any(s in x for x in v["lines"])]
+    assert len(has("sufficiently within the context of technology")) == len(rules)
+    assert all(has(s) == rules[:len(has(s))] and has(s)[-1]["last"] == "20250511" for s in ("configuration may be viewed here", "removal reason flair"))
     hit = lambda s: next(t for t in d["links_top"] if t["title"].startswith(s))
     cbs = hit("CBS Cuts President")
     j26 = M["2026-01"]
@@ -112,6 +119,7 @@ def main():
     n_b, n_a = B["pol_not_a"] / B["n"], A["pol_not_a"] / A["n"]
     vis = fp(on_m, "fp_b_up")
 
+    gone = late_rates("technology")
     content = f"""<title>r/technology, in depth</title>
 <style>{CSS}</style>
 <div class="wrap">
@@ -157,15 +165,17 @@ def main():
 <p><b>And a few with his name.</b> {len(d["a_up_since"])} titles naming Trump have stayed up since 15 September 2025. The biggest, in February 2026, scored {max(u["score"] for u in d["a_up_since"]):,}. The archive doesn’t say how they passed; a moderator approving them is the likeliest way.</p>
 
 <h2>What the moderators said</h2>
-<p>Nothing that the archive shows. It holds {len(d["mods"])} posts from January 2023 on that the moderators pinned or marked as theirs: AMAs, their adverts, and three help threads. None mentions a word list. We could not read the sub’s rules page or the moderators’ comments, so an explanation may exist there, and a web search found no report of the current list.</p>
+<p>Nothing that the archive shows. It holds {len(d["mods"])} posts from January 2023 on that the moderators pinned or marked as theirs: AMAs, their adverts, and three help threads. None mentions a word list. We could not read the moderators’ comments, so an explanation may exist there, and a web search found no report of the current list.</p>
+<p><b>The written rules don’t mention it either.</b> We read the ones beside the sub’s page in {n_rules} copies, one a month from January 2023 to August 2026. All allow politics that is “sufficiently within the context of technology”. None says that a word in the title can get a post held.</p>
+<p><b>Two lines about removals disappeared in May 2025.</b> Until then the rules said “Our /u/AutoModerator configuration may be viewed here”, and that “Removed posts will either be given a removal reason flair and/or comment response”. Both were there <a href="https://web.archive.org/web/20250511050658/https://old.reddit.com/r/technology/">on 11 May 2025</a> and gone <a href="https://web.archive.org/web/20250602111654/https://old.reddit.com/r/technology/">by 2 June</a>. The first had linked to the same album of pictures since at least January 2023. We could open only its first page. It shows an old version of the filter’s settings, from when moderators had to send the bot a message to load a change.</p>
 <p>The sub has been here before. In April 2014 <a href="https://dailydot.com/news/reddit-technology-banned-words">the Daily Dot reported</a> that r/technology was silently deleting posts by title words, after a user worked out the list by searching for what was missing. “We don’t have enough active mods,” a moderator told the paper. “So we’re stuck using a bot.” <a href="https://www.csoonline.com/article/546564/microsoft-subnet-reddit-penalizes-technology-subreddit-for-censoring-headlines-about-spying-nsa.html">The published list</a> had “NSA”, “Obama”, “White House”, “Net Neutrality” and “Bitcoin”. On 17 April 2014 <a href="https://dailydot.com/news/reddit-censorship-technology-drama-default/">Reddit took r/technology off its list of default subs</a>; a spokeswoman said the moderation team had “lost focus of what they were there to do: moderate effectively”. Nothing in the archive connects that list to today’s.</p>
 
 <h2>What else gets removed</h2>
-<p>Less and less. Of posts that don’t match the list, {pc(add(Yk["2023"], "off", "up") / add(Yk["2023"], "off", "n"))} stayed up in August–December 2023 and {pc(add(Yk["2026"], "off", "up") / add(Yk["2026"], "off", "n"))} in 2026. The automatic filter holds almost nothing else: {ex["off"]["held"]} of {ex["off"]["n"]:,} posts since 15 September 2025.</p>
+<p>Less and less, as far as the archive’s marks go. Of posts that don’t match the list, {pc(add(Yk["2023"], "off", "up") / add(Yk["2023"], "off", "n"))} stayed up in August–December 2023 and {pc(add(Yk["2026"], "off", "up") / add(Yk["2026"], "off", "n"))} in 2026. The automatic filter holds almost nothing else: {ex["off"]["held"]} of {ex["off"]["n"]:,} posts since 15 September 2025. The marks miss most posts taken down hours later, but there are few of those here: {BOT} saw only {pc(gone["all"]["all_"])} of the front page go between December 2023 and February 2026.</p>
 <details><summary>Table: posts by year, with and without a listed word</summary>{t_year}</details>
 
 <h2>How this was measured</h2>
-<p>Every r/technology post from January 2023 to October 2026 in the Arctic Shift archive, {d["posts"]:,} of them, with the archive’s mark for how each was removed. “Stayed up” means no removal or deletion was recorded when the archive last looked, 36 hours after posting for nearly all of them since July 2023. The words were found by scanning, period by period, for title words held far more often than the rest. Each word’s periods come from one fixed rule applied to its titles in order, using only titles with no other listed word.</p>
+<p>Every r/technology post from January 2023 to October 2026 in the Arctic Shift archive, {d["posts"]:,} of them, with the archive’s mark for how each was removed. “Stayed up” means the archive recorded no removal or deletion. It records what happens as a post comes in, which is when the automatic filter acts; a removal by hand hours later mostly goes unrecorded. The words were found by scanning, period by period, for title words held far more often than the rest. Each word’s periods come from one fixed rule applied to its titles in order, using only titles with no other listed word.</p>
 <p>Limits: this is a reconstruction, not the filter’s own settings. The archive logged automatic holds differently until 10 July 2023, which we saw in other subs too, so nothing here dates the list’s beginning. A listed word that rarely appears in titles can’t be seen, and neither can a rule that looks at anything but the title or the site. A held post a moderator approved later than the archive’s last look counts as held. Words that share a title with a listed one can’t be told apart from it. We report what was held, not why: the archive has no reasons in it. This page has no comment or poster measurements like the site’s other deep dives, because the archive’s service was down when it was made.</p>
 
 <h2>Honest name</h2>
