@@ -1977,17 +1977,19 @@ share removed by moderators, political/other, in per cent; compare them within a
   such front-page titles, so a moderate change would be missed. They fell on
   r/AdviceAnimals and, with the word list, r/technology.
 * **More was sent in** on all 14. Among the other subs with at least 30 such titles in the first winter the
-  share grew on 35 of 54 (median 1.43×).
-* **r/facepalm: a second gate.** Moderators removed 373 of 809 titles with a
-  political word against 542 of 4,439 others from 1 January to 5 February 2025, and 122 of 1,352 against
-  450 of 5,662 from 6 February to 31 March; by month the first figure is 41–59% through
-  2024 (32% in December 2023) and 5–8% from March to August 2025. The date was read off the daily counts.
-  On 7 February the moderators asked "We're considering banning political content. What do you
-  think?" (score 0, 42% upvoted, 134 comments); the archive keeps only the start of the text, and
-  no later moderators' post in the census reports a decision. The written rule never changed in these months (entry on
-  the written rules below). The front page was at
-  39–40% from November 2024 to January 2025, before the change, and 45–51% from March to August. From
+  share grew on 35 of 54 (median 1.43×). On the subs of "6 February 2025" below (r/videos, r/clevercomebacks and r/facepalm
+  among the 14) the later counts of what was sent in lack most removed posts.
+* **r/facepalm: a rule that probably stopped being applied.** Moderators removed 373 of 809 titles with a
+  political word against 542 of 4,439 others from 1 January to 5 February 2025; by month the first figure is
+  41–59% through 2024 (32% in December 2023). On 7 February the moderators asked "We're considering
+  banning political content. What do you think?" (score 0, 42% upvoted, 134 comments); the archive keeps only
+  the start of the text, and no later moderators' post in the census reports a decision. The written rule never
+  changed in these months (entry on the written rules below). The front page was at
+  39–40% from November 2024 to January 2025 and 45–51% from March to August. From
   November 2025 (a new rule against bots) the sub is down to a few hundred posts a month.
+  *Corrected 2026-12-26:* this entry, the page and the entry on the written rules dated the end of enforcement to
+  6 February 2025, from the marks (46% to 9% of political titles). That fall is on at least fourteen other
+  subs the same evening. The case that remains is weaker and points to about 11 February; see "6 February 2025" below.
 * **r/AskReddit: the odds, from the inauguration.** Of questions with a political word,
   0.14% reached the front page through December 2024 against 0.19% of others; from February 2025 0.87%
   against 0.20%. By week: at most 0.38% before 20 January 2025, 0.47% in that week, 0.74–1.02% in the five after.
@@ -2078,10 +2080,10 @@ dated rule change lines up with the rise, as it does on r/SipsTea and r/videos.
 | r/therewasanattempt | 13, 2023-06-25 to 2026-03-06 | none | "Social media screenshots are not permitted" to 2023-09-30, gone by 2023-12-15; same words from 2024-07-15 to 2025-07-31 |
 | r/ThatsInsane | 20, 2023-07-14 to 2026-03-09 | none | small edits by 2024-09-28 and by 2025-07-31 (hate speech, violence) |
 
-* **r/facepalm: enforcement, not the rule.** Moderators removed about half of the titles with a political
-  word through 2024, and from March to August 2025 302 of 4,330 (7.0%) against 1,022 of 15,928
-  others (6.4%), with both lines still in the rules. The October 2025 set bars "breaking news, opinions, memes"
-  and does not mention politics; between 13 and 25 November it came to ban every screenshot, and the sub
+* **r/facepalm: the rule stood while politics rose.** Moderators removed about half of the titles with a political
+  word through 2024, and both lines were still in the rules in August 2025. (From about 11 February 2025 they
+  probably no longer applied it; see "6 February 2025" below.) The October 2025 set bars
+  "breaking news, opinions, memes" and does not mention politics; between 13 and 25 November it came to ban every screenshot, and the sub
   shrank to a few hundred posts a month.
 * **r/AskReddit: no rule changed.** That rules out one version of "the moderators did it", not enforcement:
   rule 5 could have been applied before January 2025 and not after, and the mirror has no removal marks
@@ -2156,7 +2158,7 @@ slightly blurred by Reddit. It cannot tell a voter who changed their mind from o
 soon after posting and hardly any that come later. Of the posts the bot below saw vanish on the subs we hold, 13% carry a mark in December 2023 (302 of
 2,310), 5–6% in January–March 2024, and 2% or less in every month since. So "almost no front-page post was removed from 2024 on",
 which the r/pics, r/memes, r/videos and r/me_irl pages reported with a warning, was the archive. Their text now says so. Marks remain good for what
-happens on arrival: the automatic filter on r/technology, or r/facepalm's removals by title word.
+happens on arrival: the automatic filter on r/technology, or r/facepalm's removals by title word up to 5 February 2025.
 
 **The source.** A bot (`FrontpageWatch2020`, then `front-page-watch`) watches the first thousand posts of r/all and lists every one that
 vanishes, with rank, score and comments, in r/undelete (rank 1–100) and r/longtail. Both subs were taken from the mirror, December 2023 to February 2026: 150,332 posts.
@@ -2333,3 +2335,90 @@ The largest jumps, October 2025 and January 2026, came after the loosenings, so 
 * r/Music, March to August: 4.9% political in 2024 (61 copies), 10.0% in 2025 (61), 9.9% in 2026 (184). January 2026: 33%.
 * 25 of the 26 other subs whose data stops in February 2026 (r/Parenting has one readable copy): 7 to 18 copies each from December–February and from June–August 2026. None of those under 10% in the last winter reached 10%.
   The largest rise is r/soccer, 3.6% to 8.4%, most of it about the World Cup in the United States. Clear falls (whole copies redrawn 1,000 times, range below zero, five points or more): r/news 52% to 38%, r/conspiracy 46% to 33%, r/Conservative 85% to 75%, r/CryptoCurrency 20% to 12%.
+
+### 6 February 2025: removed posts go missing on fifteen subs (2026-12-26)
+
+`scripts/archive_gap.py`, output `data/out/archive_gap.json`. Found while fact-checking the reaction page.
+
+Posts marked `moderator` fall by half or more from the two weeks to 5 February 2025 to the two weeks after on 15 of the 85 full-census subs with at least 50 such posts and 50 left up before; the break is at about 20:00 UTC on 5 February, in the same hours on the subs with enough posts to see it, which points to a technical cause.
+Posts left up typically hardly change: median ×0.96 on the 15, against ×0.28 for the removed; on the other 70 it is ×0.97 and ×0.99.
+
+| sub | removed, before → after | left up, before → after |
+|---|---|---|
+| r/cats | 5,066 → 674 | 10,454 → 10,171 |
+| r/memes | 3,663 → 836 | 4,346 → 4,319 |
+| r/democrats | 1,827 → 707 | 606 → 553 |
+| r/videos | 1,216 → 593 | 1,304 → 1,288 |
+| r/mildlyinfuriating | 1,182 → 414 | 3,499 → 3,824 |
+| r/photoshopbattles | 666 → 152 | 68 → 48 |
+| r/facepalm | 519 → 176 | 1,613 → 1,400 |
+| r/nextfuckinglevel | 351 → 167 | 571 → 602 |
+| r/clevercomebacks | 249 → 52 | 673 → 522 |
+| r/television | 233 → 65 | 868 → 872 |
+
+The rest: r/AnimalsBeingDerps, r/HistoryMemes, r/InternetIsBeautiful, r/WTF, r/lifehacks. Had moderators stopped removing, the posts would have stayed up and that column would have grown.
+So it was not the moderators of any one sub. Most likely the archive stopped catching posts that are removed as they come in; that something stopped them before they were posted cannot be ruled out. The low level lasts on the subs looked at longer (r/memes, r/cats, r/HistoryMemes, r/clevercomebacks).
+
+**r/facepalm changed as well, a few days later** (`ease` in the same file). The gap explains the drop in marks there from the 6th, but not what follows.
+
+| | political titles marked as removed by moderators, 1 January–5 February | 11 February–31 March | other titles, before → after |
+|---|---|---|---|
+| r/facepalm | 373 of 809 (46%) | 104 of 1,259 (8%) | 12% → 8% |
+| r/memes | 256 of 448 (57%) | 124 of 243 (51%) | 44% → 15% |
+| r/videos | 148 of 243 (61%) | 170 of 249 (68%) | 36% → 26% |
+
+r/memes and r/videos have the gap and a rule against politics, and political titles went on being marked there. On r/facepalm political titles left up went from 9.8 to 21.8 a day, on the other six reaction subs together from 21.9 to 28.2. The gap does not raise that number: on r/memes it went from 4.7 to 2.2 and on r/videos from 2.1 to 1.2. From 6 to 8 February
+AutoModerator held 29 titles with a political word there, against one a day or fewer in the last week of January; the moderators' question is from the 7th. So they probably eased off from about 11 February. It is not proof: the news of February and March was heavy (on r/PublicFreakout, without such a rule, political titles left up went from 5.0 to 13.0 a day), and the gap may take more
+removals by title word than others. In the two weeks after the 6th alone the number left up rose only from 156 to 189, which first led to the opposite reading.
+
+**What it touches.** On these subs a removal rate, a count of everything sent in, or odds over everything sent in cannot be compared across that day. Front pages are not affected, since they count what got votes. Corrected: the date and the evidence for r/facepalm on the overview (twice above). Noted: the removal tables of r/memes and r/videos.
+The reaction page takes its odds over posts not removed unseen, which the gap does not move. With that measure instead of the overview's, r/stocks and r/nottheonion would count as "odds rose" and r/technology and r/AdviceAnimals as "did not move"; r/facepalm still rises (0.35 to 1.10).
+**Limits.** The cut at one half is a choice; subs with a smaller fall that day would be missed, and one with a real change that week would be counted. r/therewasanattempt (288 to 172, split at 20:00 UTC), r/me_irl (379 to 224) and r/Fitness (1,768 to 997, under 50 posts left up) are just outside it.
+
+### Seven reaction subs side by side (2026-12-26): when, votes, accounts, rules, and what the titles hide
+
+Page: `docs/reaction.html` (`scripts/reaction_series.py`, `scripts/reaction_read.py`, `scripts/reaction_page.py`). Data: all 641,480 posts of r/therewasanattempt, r/clevercomebacks, r/AdviceAnimals, r/nottheonion,
+r/MurderedByWords, r/facepalm and r/ThatsInsane from January 2023 to 17–28 September 2026, depending on the sub, in the Arctic Shift census, with the screening's labels (gemma-4-31b alone on r/facepalm, r/AdviceAnimals and r/ThatsInsane and on 11,694 of r/clevercomebacks' 13,516; a mix with TypeSafe Jev on the others). No new labels and no model on the network.
+
+**A flaw in the front-page measure, found on the way.** The front page is each UTC day's ten highest-scoring posts, removed ones included, since a post removed after it rose was still seen. When fewer than ten posts a day are left standing, posts removed on arrival
+fill the other places at one point. On r/facepalm from June to September 2026 these were 595 of 955 labeled front-page posts, 18.7% political against 43.9% of the 360 others; on r/MurderedByWords 1,197 of 1,899 from 6 January to 14 July 2024. So this page leaves out posts removed with under 10 points (`unseen`).
+`scripts/unseen_check.py` (`data/out/unseen.json`) repeats that for the 97 subs with the full census and labels, over the overview's windows:
+
+| sub | winter 2023-24 | winter 2025-26 | March–August 2026 |
+|---|---|---|---|
+| r/facepalm | 17% → 17% | 38% → 49% | 31% → 47% |
+| r/MurderedByWords | 12% → 16% | 34% → 34% | 34% → 34% |
+| r/IAmA | 6% → 24% | 9% → 19% | 8% → 16% |
+| r/Documentaries | 31% → 42% | 27% → 34% | 20% → 26% |
+| r/history | 13% → 7% | 18% → 17% | 14% → 9% |
+| r/photoshopbattles | 4% → 4% | 13% → 16% | 11% → 9% |
+
+The twelve of the overview's fourteen that can be recounted still rise by ten points or more. r/history (10.6 points, on 164 posts in the first winter) and r/photoshopbattles (12.7) would join them between the winters; between the springs of 2023 and 2026 they moved by −0.5 and +3.0. That alone would not keep them out: r/nottheonion, r/technology and r/stocks are under ten points between the springs too. The overview keeps
+its measure, so that all its subs are counted alike (the mirror has no removal marks), and names both subs among its limits. Of the subs with a page of their own, r/videos had 109 such posts of 1,790 in March–August 2023; r/Music and r/AskReddit cannot be checked. Two smaller changes: r/philosophy 7% → 12% in the last winter, r/Libertarian 79% → 86% in March–August 2026.
+
+**When.** For each sub the week with the largest difference between the eight weeks from it and the eight before: r/AdviceAnimals 22 July 2024 (20% to 58%), r/MurderedByWords 30 September (24% to 38%), r/facepalm 28 October (24% to 39%), r/nottheonion 6 January 2025 (34% to 56%), r/therewasanattempt
+(18% to 52%) and r/clevercomebacks (30% to 48%) 20 January, r/ThatsInsane 22 December 2025 (14% to 30%, back at 16% in summer). It names one step where some had two: r/clevercomebacks first climbed in the summer of 2024, r/facepalm rose again after the inauguration.
+
+**What the titles hide.** Five of the seven post pictures. 400 front-page pictures, drawn with a fixed seed whatever their label, were read on numbered sheets with the title and without sub, date or label, by Claude (Opus 5.6), against the labeler's own definition of political. Set a (2023; 20 January 2025 to January 2026) by one run,
+set b (22 July to 5 November 2024; June to September 2026) by a fresh one. 23 of these 400 had been removed unseen; the second run read replacements (set c).
+
+| period | read | political | borderline | labeled political from the title |
+|---|---|---|---|---|
+| 2023 | 120 | 21 (18%) | 11 | 18 |
+| campaign | 80 | 56 (70%) | 11 | 34 |
+| year after the inauguration | 120 | 101 (84%) | 6 | 60 |
+| summer 2026 | 80 | 54 (68%) | 6 | 32 |
+
+The title labels found 127 of the 232 (55%), and 6 of the 144 they called political were not. 71 pictures were read by both runs: 66 the same, 5 borderline to one of them, none political to one and not to the other. Two runs of one model can share a mistake, and no person has checked them. Only pictures still on i.redd.it
+could be read: 423 of the 520 tried opened, and the next one drawn took the place of each that didn't. The 95% range for 101 of 120 is 77% to 90%; for one sub's 24 pictures it is 15 points or more either way.
+The shares of these subs on every page of this site are therefore too low, and other subs of pictures that count as quiet may not be.
+
+**Votes.** Middle upvote ratio as in "Voters" above (10 comments, no ratios of exactly 1, no Gaza titles). r/therewasanattempt: 0.80 against 0.93 (2023, 128 political posts), 0.83 against 0.93 (6 January to 14 July 2024), 0.89 against 0.92 (campaign), 0.97 against 0.95 (year after). On r/ThatsInsane political posts were 7.5, 12 and 10 points behind in 2023, early 2024 and the campaign and 2 behind in the year after, on few posts. On the other five the gap was never over
+3 points in any period. Odds of the front page are over posts not removed unseen. Titles with a political word are set against all others, and on the picture subs many of those are political too, which hides differences.
+
+**Accounts.** Front-page posts by known authors, all seven subs pooled, per period. Political posts from accounts with one on two or more of the seven: 9% (2023) and 42% (year after); other posts, 20% and 37%. Without the 100 accounts with the most political front-page posts of each period the share goes from 12.3% to 38.1%, with them from
+14.4% to 44.6%. Accounts seen on a sub before 1 July 2024 turned as much as later ones on every sub, and so did those with five or more earlier posts. "Newcomer" means first seen there since then, in data that starts in January 2023.
+
+**Rules.** r/facepalm removed 373 of 809 titles with a political word from 1 January to 5 February 2025 (46%); after that the marks there are incomplete, and what stayed up suggests the moderators eased off (previous section). Its front page rose by 9 points from November–January to February–August and the mean of the other six by 12. r/MurderedByWords, with the periods of `TWINS`, counting only seen posts: 99 of 714 (14%) to 415 of 1,260 (33%),
+r/clevercomebacks 285 of 1,836 (16%) to 394 of 1,320 (30%). On r/MurderedByWords Reddit's own filter (`removed_by_category` "reddit") had caught 73% of all posts from September 2023 to August 2024 (four in five of those stayed under 10 points; the rest were seen, so the mark is of the catch, not of a final removal); it was about 70% from 1 to 11 September 2024, under 5% from the 13th, and 5% from October on.
+So the rule's end, the filter's and the campaign fall within a few weeks of each other there, and can't be told apart.

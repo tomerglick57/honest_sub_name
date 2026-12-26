@@ -16,6 +16,7 @@ from honest_sub.site import publish
 SRC = pathlib.Path("data/out/deep/videos.json")
 CHECK = pathlib.Path("data/out/labeler_check")
 MODEL = "gemma-4-26b-a4b-qat"  # the titles' labeler (CONFIG videos "titles")
+GAP = pathlib.Path("data/out/archive_gap.json")  # scripts/archive_gap.py
 OUT = pathlib.Path("data/out/videos.html")
 FIRST = "2008-01"
 
@@ -153,6 +154,9 @@ def main():
     t_crowd = table(["half-year", "r/videos posters", "r/aww posters", "Fisher p"],
                     [[b, pc(c["me"], 1), pc(c["aww"], 1), "–" if c["p"] is None else f'{c["p"]:.2g}']
                      for b, c in sorted(cr.items()) if c["n"] >= 200 and c["aww"] is not None], num=(1, 2, 3))
+    gap = json.loads(GAP.read_text())
+    g0, g1 = gap["subs"]["videos"]["before"], gap["subs"]["videos"]["after"]
+    assert "videos" in gap["hit"] and abs(g1["up"] / g0["up"] - 1) < .05
     t_mod = table(["year", "posts", "removed by moderators or Reddit", "flaired as removed under the no-politics rule",
                    "front page removed: political", "other"],
                   [[y, f'{Y[y]["posts"]:,}'] + (["–"] if y < "2019" else [pc(Y[y]["removed"] / Y[y]["posts"])])
@@ -245,7 +249,7 @@ def main():
 
 <h2>What gets removed</h2>
 <p>Removal flairs show the rule at work from 2013: “Political”, then “R1: political”, “Rule 1: Politics” and from August 2023 “R2: No Politics”, on {rule_years["2013"]:,} posts in 2013, {rule_years["2014"]:,} in 2014 and {rule_years[peak_rule]:,} in {peak_rule}, the year after the rule was widened. The archive records removals themselves from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 the archive marks almost no front-page post as removed, political or not, while it marks {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions. That is the archive, which stopped recording removals that come late, not the moderators. {BOT[0].upper() + BOT[1:]} saw at least {pc(gone["all"]["pol"])} of political front-page posts go between December 2023 and February 2026, against {pc(gone["all"]["oth"])} of the rest. <b>The pause shows there too:</b> from late November 2024 to 17 September 2025 it saw {gone["ruled"]["k_pol"]} of {gone["ruled"]["n_pol"]} political front-page posts go ({pc(gone["ruled"]["pol"])}), and from then to February 2026 {gone["paused"]["k_pol"]} of {gone["paused"]["n_pol"]:,} ({pc(gone["paused"]["pol"], 1)}).</p>
-<details><summary>Table: removal by year</summary>{t_mod}</details>
+<details><summary>Table: removal by year</summary>{t_mod}<p class="mut">Don’t compare 2024 with the years after it. On the evening of 5 February 2025 the posts marked as removed by moderators dropped, from {g0["mod"]:,} in the two weeks before to {g1["mod"]:,} in the two after, while the posts left up stayed level ({g0["up"]:,} and {g1["up"]:,}). The same happened that evening on at least {len(gap["hit"]) - 1} other subs. Most likely the archive stopped catching posts that are removed as they come in.</p></details>
 
 <h2>How this was measured</h2>
 <p>Every r/videos post since January 2008 ({sum(Y[y]["posts"] for y in Y):,}) from the Arctic Shift archive; each UTC day’s ten highest-scoring posts by final score, removed posts included, plus 100 random posts a month, each title labeled O (not political), P (political, no US side), L or R by gemma-4-26b-a4b on a home server, 40 titles a request, the rubric and settings of the site’s screening. r/pics’ front page was labeled the same way as the control. The production labels for 2023 on are the screening’s, by gemma-4-31b. The moderators’ posts are every stickied or moderator-distinguished post in the archive; the removal flairs are every post whose flair names politics.</p>

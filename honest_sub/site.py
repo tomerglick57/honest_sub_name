@@ -12,9 +12,10 @@ Pages: index.html (scripts/build_site.py), overview.html
 (scripts/memes_page.py), videos.html (scripts/videos_page.py), technology.html
 (scripts/technology_page.py), music.html (scripts/music_page.py),
 askreddit.html (scripts/askreddit_page.py), publicfreakout.html
-(scripts/freakout_page.py), honest_audit.html (scripts/build_report.py),
-methodology.html (scripts/build_methodology.py).
-`python3 scripts/build_site.py` rebuilds all twelve.
+(scripts/freakout_page.py), reaction.html (scripts/reaction_page.py),
+honest_audit.html (scripts/build_report.py), methodology.html
+(scripts/build_methodology.py).
+`python3 scripts/build_site.py` rebuilds all thirteen.
 """
 from __future__ import annotations
 
@@ -36,6 +37,7 @@ PAGES = [  # (file, nav label)
     ("music.html", "r/Music"),
     ("askreddit.html", "r/AskReddit"),
     ("publicfreakout.html", "r/PublicFreakout"),
+    ("reaction.html", "Reaction subs"),
     ("honest_audit.html", "Audit"),
     ("methodology.html", "Methodology"),
 ]

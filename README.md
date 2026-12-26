@@ -260,6 +260,7 @@ all of it:
 | `docs/music.html` | `scripts/music_page.py` | `data/out/deep/Music.json` (`scripts/music_series.py`, from the mirror's months) |
 | `docs/askreddit.html` | `scripts/askreddit_page.py` | `data/out/deep/AskReddit.json` (`scripts/askreddit_series.py`, from the mirror's months and the Internet Archive's copies of the sub's page) |
 | `docs/publicfreakout.html` | `scripts/freakout_page.py` | `data/out/deep/PublicFreakout.json` (`scripts/freakout_series.py`) |
+| `docs/reaction.html` | `scripts/reaction_page.py` | `data/out/deep/reaction.json` (`scripts/reaction_series.py`), `data/out/deep/reaction_read_score.json` (`scripts/reaction_read.py`, front-page pictures read by Claude), `data/out/archive_gap.json` (`scripts/archive_gap.py`) |
 | `docs/honest_audit.html` | `scripts/build_report.py` | `data/out/*.jsonl` |
 | `docs/methodology.html` | `scripts/build_methodology.py` | `docs/audience-methodology.md` |
 
@@ -345,6 +346,15 @@ labels, `votes.json` (`scripts/vote_series.py`) and `late_removals.json` (below)
 
 ```bash
 python3 scripts/freakout_series.py && python3 scripts/freakout_page.py
+```
+
+The page on seven reaction subs needs the same, plus the mirror's political subs. The pictures were drawn once
+(`reaction_read.py fetch a|b|c`) and read by Claude; `score` sets the readings against the labels:
+
+```bash
+python3 scripts/reaction_series.py && python3 scripts/reaction_read.py score && python3 scripts/reaction_page.py
+python3 scripts/unseen_check.py       # for the overview: every sub's shares without posts removed before anybody voted
+python3 scripts/archive_gap.py        # subs whose removed posts go missing on 6 February 2025; before overview_, memes_, videos_ and reaction_page.py
 ```
 
 The months after February 2026, for the subs whose data stops there: copies of

@@ -15,6 +15,7 @@ from honest_sub.site import publish
 SRC = pathlib.Path("data/out/deep/memes.json")
 AUDIT = pathlib.Path("data/out/image_check/memes.audit.json")
 ME_IRL = pathlib.Path("data/out/deep/me_irl.json")  # its comment rate, for comparison
+GAP = pathlib.Path("data/out/archive_gap.json")  # scripts/archive_gap.py
 OUT = pathlib.Path("data/out/memes.html")
 FIRST = "2013-01"  # before 2013 under 70% of front-page images survive
 
@@ -135,6 +136,9 @@ def main():
     t_crowd = table(["half-year", "r/memes posters", "r/aww posters", "Fisher p"],
                     [[b, pc(c["me"], 1), pc(c["aww"], 1), "–" if c["p"] is None else f'{c["p"]:.2g}']
                      for b, c in sorted(d["crowd"].items()) if b >= "2016H1" and c["n"] >= 200], num=(1, 2, 3))
+    gap = json.loads(GAP.read_text())
+    g0, g1 = gap["subs"]["memes"]["before"], gap["subs"]["memes"]["after"]
+    assert "memes" in gap["hit"] and abs(g1["up"] / g0["up"] - 1) < .05
     t_mod = table(["year", "posts", "removed by moderators or Reddit", "flaired as removed under the no-politics rule",
                    "front page removed: political", "other"],
                   [[y, f'{Y[y]["posts"]:,}'] + (["–"] if y < "2019" else [pc(Y[y]["removed"] / Y[y]["posts"])])
@@ -238,7 +242,7 @@ def main():
 
 <h2>What gets removed</h2>
 <p>The archive records removals from late 2019. In {", ".join(rm_years[:-1])} and {rm_years[-1]} political front-page posts were removed more often than others ({", ".join(f'{pc(Y[y]["rm_pol"])} against {pc(Y[y]["rm_oth"])} in {y}' for y in rm_years)}), so the rule reached even posts that had risen. From 2024 the archive marks almost no front-page post as removed, political or not, while it marks {pc(Y["2024"]["removed"] / Y["2024"]["posts"])} of all 2024 submissions. That is the archive, which stopped recording removals that come late, not the moderators: {BOT} saw at least {pc(gone["all"]["all_"])} of the front page go between December 2023 and February 2026.</p>
-<details><summary>Table: removal by year</summary>{t_mod}</details>
+<details><summary>Table: removal by year</summary>{t_mod}<p class="mut">Don’t compare 2024 with the years after it. On the evening of 5 February 2025 the posts marked as removed by moderators dropped, from {g0["mod"]:,} in the two weeks before to {g1["mod"]:,} in the two after, while the posts left up stayed level ({g0["up"]:,} and {g1["up"]:,}). The same happened that evening on at least {len(gap["hit"]) - 1} other subs. Most likely the archive stopped catching posts that are removed as they come in.</p></details>
 
 <h2>How this was measured</h2>
 <p>Every r/memes post since 2008 ({sum(Y[y]["posts"] for y in Y):,}) from the Arctic Shift archive; each UTC day’s ten highest-scoring posts by final score, removed posts included, plus 100 random posts a month. Each image was fetched from its link or Reddit’s preview (videos as a still frame); {pc(fetch.get("ok", 0) / n_fetch)} of {n_fetch:,} selected posts still have one, {rng(min(cov(y) for y in yrs), max(cov(y) for y in yrs))} of the front page in any year from {FIRST[:4]}. Deleted images are gone, so every share is of the labeled images.</p>

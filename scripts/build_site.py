@@ -79,6 +79,8 @@ def build_index():
 <p>Political questions were sent in all through the 2024 campaign and went nowhere, until the week of Trump’s inauguration: how far they got before and after, what they ask, who asks them, and why it wasn’t the rules or the moderators.</p></li>
 <li><a class="t" href="publicfreakout.html">r/PublicFreakout, in depth</a>
 <p>From strangers losing it in public to politicians, ICE arrests and wars: what its front page showed in 2023 and since 2025, how its voters came round, and how few accounts bring much of it.</p></li>
+<li><a class="t" href="reaction.html">Seven reaction subs, side by side</a>
+<p>r/facepalm, r/clevercomebacks, r/nottheonion and four more turned political too: which went first, whether it was the voters, the same few accounts or the rules, and how much of it the titles hide.</p></li>
 <li><a class="t" href="honest_audit.html">The Honest Subreddit Audit</a>
 <p>Every subreddit run through the funnel, with an honest name and description for each, and deep dives where the gap between the name and the content is largest.</p></li>
 <li><a class="t" href="methodology.html">Methodology</a>
@@ -98,7 +100,7 @@ def main():
     if a.index:
         return
     for s in ("scripts/pics_monitor.py", "scripts/me_irl_page.py", "scripts/memes_page.py", "scripts/videos_page.py",
-              "scripts/technology_page.py", "scripts/music_page.py", "scripts/askreddit_page.py", "scripts/freakout_page.py", "scripts/overview_page.py",
+              "scripts/technology_page.py", "scripts/music_page.py", "scripts/askreddit_page.py", "scripts/freakout_page.py", "scripts/reaction_page.py", "scripts/overview_page.py",
               "scripts/build_report.py", "scripts/build_methodology.py"):
         r = subprocess.run([sys.executable, s], cwd=ROOT, capture_output=True, text=True)
         print(("ok  " if r.returncode == 0 else "FAIL") + f" {s}: {(r.stdout or r.stderr).strip().splitlines()[-1][:110]}")
